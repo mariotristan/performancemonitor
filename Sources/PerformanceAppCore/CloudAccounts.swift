@@ -29,3 +29,97 @@ public struct CloudProfile: Equatable, Identifiable, Sendable {
         self.isDefault = isDefault; self.session = session
     }
 }
+
+/// Read-only access to files under the home directory. Paths are home-relative.
+public protocol CloudFileSource: Sendable {
+    func data(at homeRelativePath: String) -> Data?
+    func fileNames(inHomeRelativeDirectory path: String) -> [String]
+    /// gcloud account -> raw `token_expiry`, from its credential store.
+    func gcloudTokenExpiries() -> [String: String]
+}
+
+public struct CloudSnapshot: Equatable, Sendable {
+    public var profiles: [CloudProvider: [CloudProfile]]
+
+    public init(profiles: [CloudProvider: [CloudProfile]] = [:]) { self.profiles = profiles }
+
+    public func isConfigured(_ p: CloudProvider) -> Bool { !(profiles[p] ?? []).isEmpty }
+}
+
+public enum CloudAccounts {
+    public static func snapshot(files: CloudFileSource, now: Date) -> CloudSnapshot {
+        CloudSnapshot(profiles: [
+            .aws: sorted(aws(files, now)),
+            .azure: sorted(azure(files)),
+            .gcp: sorted(gcp(files, now)),
+        ])
+    }
+
+    private static func sorted(_ list: [CloudProfile]) -> [CloudProfile] {
+        list.sorted { a, b in
+            if a.isDefault != b.isDefault { return a.isDefault }
+            return a.name < b.name
+        }
+    }
+
+    private static func text(_ files: CloudFileSource, _ path: String) -> String? {
+        files.data(at: path).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    private static func classify(_ expiry: Date?, now: Date) -> CloudSession {
+        guard let expiry else { return .unknown }
+        return expiry <= now ? .expired(at: expiry) : .active(until: expiry)
+    }
+
+    private static func aws(_ files: CloudFileSource, _ now: Date) -> [CloudProfile] {
+        guard let config = text(files, ".aws/config") else { return [] }
+        return AWSConfigParser.profiles(config).map { p in
+            let session: CloudSession
+            if let login = p.loginSession {
+                let data = files.data(at: ".aws/login/cache/" + AWSSessionCache.loginFileName(loginSession: login))
+                session = classify(data.flatMap { AWSSessionCache.expiry(loginCache: $0) }, now: now)
+            } else if let name = AWSSessionCache.ssoFileName(sessionName: p.ssoSession, startURL: p.ssoStartURL) {
+                let data = files.data(at: ".aws/sso/cache/" + name)
+                session = classify(data.flatMap { AWSSessionCache.expiry(ssoCache: $0) }, now: now)
+            } else {
+                session = .noExpiry
+            }
+            return CloudProfile(id: "aws:" + p.name, provider: .aws, name: p.name,
+                                detail: p.region ?? "", isDefault: p.name == "default", session: session)
+        }
+    }
+
+    private static func azure(_ files: CloudFileSource) -> [CloudProfile] {
+        guard let data = files.data(at: ".azure/azureProfile.json"),
+              let subs = AzureProfileParser.subscriptions(data) else { return [] }
+        let session: CloudSession
+        if let cache = files.data(at: ".azure/msal_token_cache.json"), AzureProfileParser.isSignedIn(tokenCache: cache) {
+            session = .active(until: nil)
+        } else {
+            session = .unknown
+        }
+        return subs.map {
+            CloudProfile(id: "azure:" + $0.id, provider: .azure, name: $0.name, detail: $0.detail,
+                         isDefault: $0.isDefault, session: session)
+        }
+    }
+
+    private static func gcp(_ files: CloudFileSource, _ now: Date) -> [CloudProfile] {
+        let dir = ".config/gcloud/configurations"
+        let prefix = "config_"
+        let names = files.fileNames(inHomeRelativeDirectory: dir)
+            .filter { $0.hasPrefix(prefix) && $0.count > prefix.count }
+            .map { String($0.dropFirst(prefix.count)) }
+        guard !names.isEmpty else { return [] }
+        let active = text(files, ".config/gcloud/active_config")?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? "default"
+        let tokens = files.gcloudTokenExpiries()
+        return names.map { name in
+            let c = GCloudParser.configuration(name: name, ini: text(files, "\(dir)/\(prefix)\(name)") ?? "")
+            let session = c.account.flatMap { tokens[$0] }
+                .map { classify(GCloudParser.tokenExpiry($0), now: now) } ?? .unknown
+            return CloudProfile(id: "gcp:" + name, provider: .gcp, name: name,
+                                detail: c.project ?? c.account ?? "", isDefault: name == active, session: session)
+        }
+    }
+}

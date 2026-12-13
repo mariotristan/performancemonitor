@@ -102,4 +102,143 @@ struct CloudAccountsTests {
         #expect(GCloudParser.tokenExpiry("") == nil)
         #expect(GCloudParser.tokenExpiry("soon") == nil)
     }
+
+    // MARK: Snapshot
+
+    private final class FakeFiles: CloudFileSource, @unchecked Sendable {
+        var files: [String: Data]
+        var tokens: [String: String]
+        private(set) var requested: [String] = []
+        init(_ files: [String: String] = [:], tokens: [String: String] = [:]) {
+            self.files = files.mapValues { Data($0.utf8) }; self.tokens = tokens
+        }
+        func data(at homeRelativePath: String) -> Data? { requested.append(homeRelativePath); return files[homeRelativePath] }
+        func fileNames(inHomeRelativeDirectory path: String) -> [String] {
+            requested.append(path)
+            let prefix = path.hasSuffix("/") ? path : path + "/"
+            return files.keys.filter { $0.hasPrefix(prefix) && !$0.dropFirst(prefix.count).contains("/") }
+                .map { String($0.dropFirst(prefix.count)) }
+        }
+        func gcloudTokenExpiries() -> [String: String] { tokens }
+    }
+
+    private let now = Date(timeIntervalSince1970: 1796446322 - 4 * 86400) // 2026-12-01
+    private let loginName = AWSSessionCache.loginFileName(loginSession: "arn:aws:iam::1:user/a")
+    private let ssoName = AWSSessionCache.ssoFileName(sessionName: "corp", startURL: nil)!
+
+    private var awsConfig: String {
+        "[default]\nregion = us-east-1\n[profile a]\nlogin_session = arn:aws:iam::1:user/a\n[profile s]\nsso_session = corp\n[sso-session corp]\nsso_start_url = https://c/start\n[profile keys]\nregion = eu-west-1\n"
+    }
+
+    private func awsSession(_ snap: CloudSnapshot, _ name: String) -> CloudSession? {
+        snap.profiles[.aws]?.first { $0.name == name }?.session
+    }
+
+    @Test func nothingConfiguredMeansEmptyProviders() {
+        let snap = CloudAccounts.snapshot(files: FakeFiles(), now: now)
+        for p in CloudProvider.allCases {
+            #expect(snap.profiles[p] ?? [] == [])
+            #expect(!snap.isConfigured(p))
+        }
+    }
+
+    @Test func awsLoginProfileActiveUntilItsExpiry() {
+        let f = FakeFiles([".aws/config": awsConfig,
+                           ".aws/login/cache/\(loginName)": #"{"accessToken":{"expiresAt":"2026-12-05T04:52:02Z"}}"#])
+        let snap = CloudAccounts.snapshot(files: f, now: now)
+        #expect(awsSession(snap, "a") == .active(until: Date(timeIntervalSince1970: 1796446322)))
+        #expect(snap.isConfigured(.aws))
+    }
+
+    @Test func awsExpiredCacheIsExpired() {
+        let f = FakeFiles([".aws/config": awsConfig,
+                           ".aws/sso/cache/\(ssoName)": #"{"expiresAt":"2026-11-01T00:00:00Z"}"#])
+        let snap = CloudAccounts.snapshot(files: f, now: now)
+        #expect(awsSession(snap, "s") == .expired(at: Date(timeIntervalSince1970: 1793491200)))
+    }
+
+    @Test func awsMissingCacheIsUnknownNotExpired() {
+        let f = FakeFiles([".aws/config": awsConfig])
+        let snap = CloudAccounts.snapshot(files: f, now: now)
+        #expect(awsSession(snap, "a") == .unknown)
+        #expect(awsSession(snap, "s") == .unknown)
+    }
+
+    @Test func awsProfileWithoutSessionKeysHasNoExpiry() {
+        let snap = CloudAccounts.snapshot(files: FakeFiles([".aws/config": awsConfig]), now: now)
+        #expect(awsSession(snap, "keys") == .noExpiry)
+        #expect(snap.profiles[.aws]?.first { $0.name == "keys" }?.detail == "eu-west-1")
+    }
+
+    @Test func azureSignedInWhenRefreshTokenPresent() {
+        let profile = #"{"subscriptions":[{"id":"s1","name":"Prod","isDefault":true,"tenantDisplayName":"Contoso"}]}"#
+        let signedIn = FakeFiles([".azure/azureProfile.json": profile,
+                                  ".azure/msal_token_cache.json": #"{"RefreshToken":{"k":{"secret":"x"}}}"#])
+        #expect(CloudAccounts.snapshot(files: signedIn, now: now).profiles[.azure]?.first?.session == .active(until: nil))
+        let noCache = FakeFiles([".azure/azureProfile.json": profile])
+        #expect(CloudAccounts.snapshot(files: noCache, now: now).profiles[.azure]?.first?.session == .unknown)
+    }
+
+    @Test func gcloudActiveConfigIsDefaultAndFirst() {
+        let f = FakeFiles([".config/gcloud/active_config": "work\n",
+                           ".config/gcloud/configurations/config_alpha": "[core]\naccount = a@x.com\n",
+                           ".config/gcloud/configurations/config_work": "[core]\naccount = w@x.com\nproject = proj-1\n"],
+                          tokens: ["w@x.com": "2026-12-02 00:00:00"])
+        let list = CloudAccounts.snapshot(files: f, now: now).profiles[.gcp] ?? []
+        #expect(list.map(\.name) == ["work", "alpha"])
+        #expect(list[0].isDefault && !list[1].isDefault)
+        #expect(list[0].detail == "proj-1")
+        #expect(list[1].detail == "a@x.com")
+        #expect(list[0].session == .active(until: Date(timeIntervalSince1970: 1796446322 - 3 * 86400 - 17522)))
+        #expect(list[1].session == .unknown)
+    }
+
+    @Test func gcloudStaleTokenIsExpired() {
+        let f = FakeFiles([".config/gcloud/configurations/config_default": "[core]\naccount = a@x.com\n"],
+                          tokens: ["a@x.com": "2026-11-01 00:00:00"])
+        let s = CloudAccounts.snapshot(files: f, now: now).profiles[.gcp]?.first?.session
+        #expect(s == .expired(at: Date(timeIntervalSince1970: 1793491200)))
+    }
+
+    @Test func malformedFilesDegradeToUnknown() {
+        let f = FakeFiles([".aws/config": "\u{0}\u{1}garbage[[[",
+                           ".aws/login/cache/\(loginName)": "not json",
+                           ".azure/azureProfile.json": "{{{",
+                           ".azure/msal_token_cache.json": "nope",
+                           ".config/gcloud/configurations/config_x": "%%%"],
+                          tokens: ["": "bad"])
+        let snap = CloudAccounts.snapshot(files: f, now: now)
+        #expect(snap.profiles[.aws] ?? [] == [])
+        #expect(snap.profiles[.azure] ?? [] == [])
+        #expect(snap.profiles[.gcp]?.first?.session == .unknown)
+        let g = FakeFiles([".aws/config": awsConfig, ".aws/login/cache/\(loginName)": "not json"])
+        #expect(awsSession(CloudAccounts.snapshot(files: g, now: now), "a") == .unknown)
+    }
+
+    @Test func noSecretsInTheSnapshot() {
+        let secret = "SENTINEL-SECRET-123"
+        let f = FakeFiles([
+            ".aws/config": awsConfig + "aws_secret_access_key = \(secret)\n",
+            ".aws/login/cache/\(loginName)": #"{"accessToken":{"accessToken":"\#(secret)","secretAccessKey":"\#(secret)","expiresAt":"2026-12-05T04:52:02Z"}}"#,
+            ".aws/sso/cache/\(ssoName)": #"{"accessToken":"\#(secret)","expiresAt":"2026-12-05T04:52:02Z"}"#,
+            ".azure/azureProfile.json": #"{"subscriptions":[{"id":"s1","name":"Prod","isDefault":true}]}"#,
+            ".azure/msal_token_cache.json": #"{"RefreshToken":{"k":{"secret":"\#(secret)"}}}"#,
+            ".config/gcloud/configurations/config_d": "[core]\naccount = a@x.com\naccess_token = \(secret)\n"],
+            tokens: ["a@x.com": "2026-12-02 00:00:00"])
+        let snap = CloudAccounts.snapshot(files: f, now: now)
+        #expect(!String(describing: snap).contains(secret))
+        #expect(snap.profiles[.aws]?.isEmpty == false)
+    }
+
+    @Test func neverOpensAwsCredentials() {
+        let f = FakeFiles([".aws/config": awsConfig, ".aws/credentials": "[default]\naws_secret_access_key = x\n"])
+        _ = CloudAccounts.snapshot(files: f, now: now)
+        #expect(!f.requested.contains { $0.contains(".aws/credentials") })
+    }
+
+    @Test func manyProfilesAreSortedDefaultFirst() {
+        let cfg = "[profile zed]\nregion=a\n[profile beta]\nregion=a\n[default]\nregion=a\n[profile alpha]\nregion=a\n"
+        let snap = CloudAccounts.snapshot(files: FakeFiles([".aws/config": cfg]), now: now)
+        #expect(snap.profiles[.aws]?.map(\.name) == ["default", "alpha", "beta", "zed"])
+    }
 }
