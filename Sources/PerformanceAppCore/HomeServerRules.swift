@@ -98,16 +98,24 @@ public enum HomeServerRules {
         if all <= available { return (s, c) }
 
         func fit(_ room: Double) -> Int { max(Int((room - headerCost) / rowCost), 0) }
-        var remaining = available - moreCost
-        var svc = s > 0 ? min(s, fit(remaining)) : 0
-        if svc > 0 { remaining -= headerCost + Double(svc) * rowCost }
-        var cont = c > 0 ? min(c, fit(remaining)) : 0
-        if c > 0, cont == 0 {
-            // Make room for one container row by giving up service rows, keeping at least one.
-            while svc > 1, available - moreCost - (headerCost + Double(svc) * rowCost) < headerCost + rowCost { svc -= 1 }
-            let left = available - moreCost - (svc > 0 ? headerCost + Double(svc) * rowCost : 0)
-            cont = fit(left) >= 1 ? 1 : (svc == 0 && available >= headerCost + rowCost ? 1 : 0)
+        func cost(_ rows: Int) -> Double { rows > 0 ? headerCost + Double(rows) * rowCost : 0 }
+        let budget = available - moreCost
+        guard s > 0 else {
+            // Only containers: show what fits, forcing one row when a header and row fit at all.
+            let rows = min(c, fit(budget))
+            return (0, rows == 0 && available >= headerCost + rowCost ? 1 : 0)
         }
-        return (svc, cont)
+        // Services come first; the first service row is always shown.
+        let svc = max(min(s, fit(budget)), 1)
+        guard c > 0 else { return (svc, 0) }
+        let cont = min(c, fit(budget - cost(svc)))
+        if cont > 0 { return (svc, cont) }
+        // No container row fits: give up service rows only if that buys one container row.
+        var k = svc - 1
+        while k >= 1 {
+            if fit(budget - cost(k)) >= 1 { return (k, 1) }
+            k -= 1
+        }
+        return (svc, 0)
     }
 }

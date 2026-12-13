@@ -112,4 +112,37 @@ struct HomeServerRulesTests {
         let r = HomeServerRules.visibleRows(available: 110, serviceCount: 8, containerCount: 5)
         #expect(r.containers >= 1)
     }
+
+    @Test func visibleRowsPinnedCases() {
+        func r(_ a: Double, _ s: Int, _ c: Int) -> [Int] {
+            let x = HomeServerRules.visibleRows(available: a, serviceCount: s, containerCount: c)
+            return [x.services, x.containers]
+        }
+        #expect(r(108, 8, 5) == [3, 0])
+        #expect(r(109, 8, 5) == [1, 1])
+        #expect(r(110, 8, 5) == [1, 1])
+        #expect(r(50, 3, 2) == [1, 0])
+        #expect(r(30, 3, 2) == [1, 0])
+        #expect(r(50, 0, 4) == [0, 1])
+        #expect(r(10, 0, 4) == [0, 0])
+    }
+
+    @Test func visibleRowsSweep() {
+        func fit(_ room: Double) -> Int { max(Int((room - 23) / 22), 0) }
+        for avail in stride(from: 0.0, through: 400, by: 1) {
+            for (s, c) in [(0, 0), (1, 1), (3, 0), (0, 5), (3, 2), (8, 5), (4, 12), (8, 0)] {
+                let r = HomeServerRules.visibleRows(available: avail, serviceCount: s, containerCount: c)
+                #expect(r.services >= 0 && r.containers >= 0 && r.services <= s && r.containers <= c)
+                let all = (s > 0 ? 23.0 : 0) + (c > 0 ? 23 : 0) + Double(s + c) * 22
+                if all <= avail { #expect(r.services == s && r.containers == c); continue }
+                let used = (r.services > 0 ? 23.0 : 0) + (r.containers > 0 ? 23 : 0) + Double(r.services + r.containers) * 22
+                if r.services + r.containers > 1 { #expect(used + 19 <= avail) }
+                if s > 0 { #expect(r.services >= 1) }
+                if s > 0, r.containers == 0 {
+                    #expect(r.services == min(s, max(fit(avail - 19), 1)))
+                }
+                if s > 0, r.services < min(s, max(fit(avail - 19), 1)) { #expect(r.containers >= 1) }
+            }
+        }
+    }
 }
