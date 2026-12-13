@@ -626,3 +626,12 @@
 /* MARK: - Dashboard polish */
 "%d rpm" = "%d 转/分";
 "Core %d: %.0f%%" = "核心 %d：%.0f%%";
+
+/* MARK: - Cloud tile */
+"Cloud" = "云";
+"Not configured: %@" = "未配置：%@";
+"%d of %d active" = "%d/%d 个有效";
+"%@ left" = "剩余 %@";
+"Signed in" = "已登录";
+"Expired" = "已过期";
+"No expiry info" = "无到期信息";

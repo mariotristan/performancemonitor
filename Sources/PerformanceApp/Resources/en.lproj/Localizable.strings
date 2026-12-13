@@ -627,3 +627,12 @@
 /* MARK: - Dashboard polish */
 "%d rpm" = "%d rpm";
 "Core %d: %.0f%%" = "Core %d: %.0f%%";
+
+/* MARK: - Cloud tile */
+"Cloud" = "Cloud";
+"Not configured: %@" = "Not configured: %@";
+"%d of %d active" = "%d of %d active";
+"%@ left" = "%@ left";
+"Signed in" = "Signed in";
+"Expired" = "Expired";
+"No expiry info" = "No expiry info";

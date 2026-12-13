@@ -627,3 +627,12 @@
 /* MARK: - Dashboard polish */
 "%d rpm" = "%d rpm";
 "Core %d: %.0f%%" = "コア %d: %.0f%%";
+
+/* MARK: - Cloud tile */
+"Cloud" = "クラウド";
+"Not configured: %@" = "未設定: %@";
+"%d of %d active" = "%d/%d が有効";
+"%@ left" = "残り %@";
+"Signed in" = "サインイン済み";
+"Expired" = "期限切れ";
+"No expiry info" = "有効期限の情報なし";
