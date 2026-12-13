@@ -4,7 +4,7 @@ import Foundation
 /// are kept out of `MetricsEngine.Panel` and with it the popover and detail
 /// windows. Declaration order is the default order.
 public enum DashboardTile: String, CaseIterable, Codable, Sendable, Identifiable {
-    case speedTest, services, aiUsage, ollama, docker
+    case speedTest, services, aiUsage, ollama, docker, cloud
     public var id: String { rawValue }
 }
 

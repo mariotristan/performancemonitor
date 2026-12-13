@@ -241,4 +241,16 @@ struct CloudAccountsTests {
         let snap = CloudAccounts.snapshot(files: FakeFiles([".aws/config": cfg]), now: now)
         #expect(snap.profiles[.aws]?.map(\.name) == ["default", "alpha", "beta", "zed"])
     }
+
+    @Test func timeLeftFormatsUnderAMinuteMinutesHoursAndDays() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        func left(_ seconds: TimeInterval) -> (hours: Int, minutes: Int) {
+            CloudAccounts.timeLeft(until: now.addingTimeInterval(seconds), now: now)
+        }
+        #expect(left(30) == (0, 0))
+        #expect(left(-50) == (0, 0))
+        #expect(left(45 * 60 + 20) == (0, 45))
+        #expect(left(3 * 3600 + 12 * 60) == (3, 12))
+        #expect(left(50 * 3600 + 5 * 60) == (50, 5))
+    }
 }

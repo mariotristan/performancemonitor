@@ -13,6 +13,7 @@ extension DashboardTile: Transferable {
         case .aiUsage:   String(localized: "AI Usage")
         case .ollama:    "Ollama"
         case .docker:    "Docker"
+        case .cloud:     String(localized: "Cloud")
         }
     }
 
@@ -23,6 +24,7 @@ extension DashboardTile: Transferable {
         case .aiUsage:   "sparkles"
         case .ollama:    "cpu"
         case .docker:    "shippingbox"
+        case .cloud:     "cloud.fill"
         }
     }
 
@@ -33,6 +35,7 @@ extension DashboardTile: Transferable {
         case .aiUsage:   DS.Accent.memory
         case .ollama:    DS.Accent.gpu
         case .docker:    DS.Accent.disk
+        case .cloud:     DS.Accent.bluetooth
         }
     }
 

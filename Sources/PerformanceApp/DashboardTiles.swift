@@ -1376,3 +1376,125 @@ private struct DockerSettings: View {
         .onDisappear { Task { await monitor.refresh() } }
     }
 }
+
+// MARK: - Cloud accounts
+
+/// Which AWS, Azure and Google Cloud CLI profiles are signed in, read from local
+/// config and session-cache files only. Nothing is run or sent anywhere.
+struct CloudAccountsTile: View {
+    @ObservedObject var monitor: CloudAccountsMonitor
+    let height: CGFloat
+    @Environment(\.dashScale) private var s
+
+    private static let names: [(CloudProvider, String)] = [(.aws, "AWS"), (.azure, "Azure"), (.gcp, "Google Cloud")]
+
+    var body: some View {
+        DashTile(panel: nil, color: DS.Accent.bluetooth, title: String(localized: "Cloud"), icon: "cloud.fill", height: height) {
+            content
+        }
+        .task { await monitor.poll() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch monitor.state {
+        case .checking:
+            note(String(localized: "Checking…"))
+        case .loaded(let snapshot):
+            loaded(snapshot)
+        }
+    }
+
+    private func loaded(_ snapshot: CloudSnapshot) -> some View {
+        let configured = Self.names.filter { snapshot.isConfigured($0.0) }
+        let missing = Self.names.filter { !snapshot.isConfigured($0.0) }.map(\.1)
+        // Line budget: a header costs one line, a profile two, the note one.
+        var budget = max(2, Int((height - 110 * s) / (20 * s)) - (missing.isEmpty ? 0 : 1))
+        var hidden = 0
+        var plan: [(name: String, all: [CloudProfile], fit: (header: Bool, rows: Int))] = []
+        for (provider, name) in configured {
+            let all = snapshot.profiles[provider] ?? []
+            let fit = Self.take(all.count, budget: &budget)
+            hidden += all.count - fit.rows
+            plan.append((name, all, fit))
+        }
+        return VStack(alignment: .leading, spacing: 6 * s) {
+            ForEach(plan, id: \.name) { item in
+                if item.fit.header { header(item.name, item.all) }
+                ForEach(item.all.prefix(item.fit.rows)) { row($0) }
+            }
+            if hidden > 0 {
+                Text(String(format: String(localized: "+%d more"), hidden))
+                    .font(.system(size: 11 * s, weight: .medium, design: .rounded))
+                    .foregroundStyle(DS.Ink.tertiary)
+            }
+            Spacer(minLength: 0)
+            if !missing.isEmpty {
+                note(String(format: String(localized: "Not configured: %@"), missing.joined(separator: ", ")))
+            }
+        }
+    }
+
+    /// Spends the line budget on one provider: its header plus as many two-line rows as fit.
+    private static func take(_ count: Int, budget: inout Int) -> (header: Bool, rows: Int) {
+        guard budget >= 3 else { return (false, 0) }
+        budget -= 1
+        let rows = min(count, budget / 2)
+        budget -= rows * 2
+        return (true, rows)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12 * s, weight: .medium, design: .rounded))
+            .foregroundStyle(DS.Ink.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func header(_ name: String, _ profiles: [CloudProfile]) -> some View {
+        let active = profiles.filter { if case .active = $0.session { true } else { false } }.count
+        return HStack {
+            Text(name).font(.system(size: 14 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(DS.Ink.primary)
+            Spacer()
+            Text(String(format: String(localized: "%d of %d active"), active, profiles.count))
+                .font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                .foregroundStyle(DS.Ink.secondary).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ p: CloudProfile) -> some View {
+        let status = statusText(p.session)
+        return HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
+            VStack(alignment: .leading, spacing: 2 * s) {
+                Text(p.name).font(.system(size: 13 * s, weight: .semibold, design: .rounded))
+                    .foregroundStyle(DS.Ink.primary).lineLimit(1)
+                if !p.detail.isEmpty {
+                    Text(p.detail).font(.system(size: 11 * s, weight: .medium, design: .rounded))
+                        .foregroundStyle(DS.Ink.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 4 * s)
+            Text(status.text).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(status.color).lineLimit(1).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func statusText(_ session: CloudSession) -> (text: String, color: Color) {
+        switch session {
+        case .active(let until):
+            guard let until else { return (String(localized: "Signed in"), DS.Severity.good) }
+            let left = CloudAccounts.timeLeft(until: until, now: Date())
+            let span: String
+            if left.hours >= 24 { span = "\(left.hours / 24)d \(left.hours % 24)h" }
+            else if left.hours > 0 { span = "\(left.hours)h \(left.minutes)m" }
+            else { span = "\(max(1, left.minutes))m" }
+            return (String(format: String(localized: "%@ left"), span), DS.Severity.good)
+        case .expired: return (String(localized: "Expired"), DS.Severity.critical)
+        case .noExpiry: return (String(localized: "No expiry info"), DS.Ink.tertiary)
+        case .unknown: return (String(localized: "Unknown"), DS.Ink.tertiary)
+        }
+    }
+}

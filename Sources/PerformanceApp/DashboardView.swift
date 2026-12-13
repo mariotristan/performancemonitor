@@ -48,6 +48,7 @@ struct DashboardView: View {
         case .aiUsage:   AIUsageTile(monitor: engine.aiUsage, height: height)
         case .ollama:    OllamaTile(monitor: engine.ollama, height: height)
         case .docker:    DockerTile(monitor: engine.docker, height: height)
+        case .cloud:     CloudAccountsTile(monitor: engine.cloud, height: height)
         }
     }
 

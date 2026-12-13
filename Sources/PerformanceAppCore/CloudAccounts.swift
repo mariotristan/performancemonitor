@@ -47,6 +47,13 @@ public struct CloudSnapshot: Equatable, Sendable {
 }
 
 public enum CloudAccounts {
+    /// Whole hours and minutes from `now` until `until`, rounded down; both zero
+    /// when under a minute (or already past). Hours are not folded into days.
+    public static func timeLeft(until: Date, now: Date) -> (hours: Int, minutes: Int) {
+        let total = max(0, Int(until.timeIntervalSince(now))) / 60
+        return (total / 60, total % 60)
+    }
+
     public static func snapshot(files: CloudFileSource, now: Date) -> CloudSnapshot {
         CloudSnapshot(profiles: [
             .aws: sorted(aws(files, now)),

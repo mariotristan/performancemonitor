@@ -29,7 +29,8 @@ final class CloudAccountsMonitor: ObservableObject {
         let snapshot = await Task.detached(priority: .utility) {
             CloudAccounts.snapshot(files: HomeFiles(), now: Date())
         }.value
-        state = .loaded(snapshot)
+        let new = State.loaded(snapshot)
+        if new != state { state = new }
     }
 }
 
@@ -40,13 +41,19 @@ struct HomeFiles: CloudFileSource {
     /// The AWS secrets file is never needed; refuse it outright as defence in depth.
     private static let refused: Set<String> = [".aws/credentials"]
 
+    private static func hasParentComponent(_ path: String) -> Bool {
+        path.split(separator: "/", omittingEmptySubsequences: true).contains("..")
+    }
+
     func data(at homeRelativePath: String) -> Data? {
-        let normalized = (homeRelativePath as NSString).standardizingPath
-        guard !Self.refused.contains(homeRelativePath), !Self.refused.contains(normalized) else { return nil }
+        guard !Self.hasParentComponent(homeRelativePath) else { return nil }
+        let normalized = (homeRelativePath as NSString).standardizingPath.lowercased()
+        guard !Self.refused.contains(homeRelativePath.lowercased()), !Self.refused.contains(normalized) else { return nil }
         return try? Data(contentsOf: URL(fileURLWithPath: home).appendingPathComponent(homeRelativePath))
     }
 
     func fileNames(inHomeRelativeDirectory path: String) -> [String] {
+        guard !Self.hasParentComponent(path) else { return [] }
         let url = URL(fileURLWithPath: home).appendingPathComponent(path)
         return (try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []
     }
