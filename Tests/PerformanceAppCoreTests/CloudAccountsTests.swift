@@ -49,4 +49,57 @@ struct CloudAccountsTests {
         #expect(AWSSessionCache.expiry(loginCache: Data("[]".utf8)) == nil)
         #expect(AWSSessionCache.expiry(ssoCache: Data(#"{"expiresAt":"tomorrow"}"#.utf8)) == nil)
     }
+
+    @Test func azureReadsSubscriptionsWithBOM() throws {
+        let json = #"{"installationId":"x","subscriptions":[{"id":"s1","name":"Prod","state":"Enabled","user":{"name":"a@b.com","type":"user"},"isDefault":true,"tenantId":"t","tenantDisplayName":"Contoso","environmentName":"AzureCloud"},{"id":"s2","name":"Dev","user":{"name":"a@b.com","type":"user"},"isDefault":false}]}"#
+        let data = Data([0xEF, 0xBB, 0xBF]) + Data(json.utf8)
+        let subs = try #require(AzureProfileParser.subscriptions(data))
+        #expect(subs.count == 2)
+        #expect(subs[0].name == "Prod")
+        #expect(subs[0].detail == "Contoso")
+        #expect(subs[0].isDefault)
+        #expect(subs[0].provider == .azure)
+        #expect(subs[0].session == .unknown)
+        #expect(subs[1].detail == "a@b.com")
+        #expect(!subs[1].isDefault)
+    }
+
+    @Test func azureIsNilForBadJSON() {
+        #expect(AzureProfileParser.subscriptions(Data("nope".utf8)) == nil)
+        #expect(AzureProfileParser.subscriptions(Data(#"{"other":1}"#.utf8)) == nil)
+        #expect(AzureProfileParser.subscriptions(Data()) == nil)
+    }
+
+    @Test func azureSignedInNeedsARefreshToken() {
+        let with = #"{"AccessToken":{},"RefreshToken":{"k":{"secret":"FAKE-NOT-REAL"}}}"#
+        let without = #"{"AccessToken":{"k":{"secret":"FAKE-NOT-REAL"}},"RefreshToken":{}}"#
+        #expect(AzureProfileParser.isSignedIn(tokenCache: Data(with.utf8)))
+        #expect(!AzureProfileParser.isSignedIn(tokenCache: Data(without.utf8)))
+        #expect(!AzureProfileParser.isSignedIn(tokenCache: Data(#"{"Account":{}}"#.utf8)))
+        #expect(!AzureProfileParser.isSignedIn(tokenCache: Data("nope".utf8)))
+    }
+
+    @Test func gcloudReadsCoreAndCompute() {
+        let ini = "[core]\naccount = me@x.com\nproject = my-proj\n\n[compute]\nregion = europe-west1\nzone = europe-west1-b\n"
+        let c = GCloudParser.configuration(name: "default", ini: ini)
+        #expect(c.account == "me@x.com")
+        #expect(c.project == "my-proj")
+        #expect(c.region == "europe-west1")
+        let empty = GCloudParser.configuration(name: "x", ini: "garbage")
+        #expect(empty.account == nil && empty.project == nil && empty.region == nil)
+    }
+
+    @Test func gcloudTokenExpiryAcceptsMicroseconds() {
+        let expected = Date(timeIntervalSince1970: 1796446322)
+        let plain = GCloudParser.tokenExpiry("2026-12-05 04:52:02")
+        #expect(plain == expected)
+        let micro = GCloudParser.tokenExpiry("2026-12-05 04:52:02.123456")
+        #expect(micro != nil)
+        #expect(abs(micro!.timeIntervalSince(expected) - 0.123456) < 0.001)
+    }
+
+    @Test func gcloudTokenExpiryNilForEmpty() {
+        #expect(GCloudParser.tokenExpiry("") == nil)
+        #expect(GCloudParser.tokenExpiry("soon") == nil)
+    }
 }

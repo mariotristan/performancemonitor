@@ -1,6 +1,29 @@
 import Foundation
 import CryptoKit
 
+/// Minimal INI reader shared by the AWS and gcloud parsers. Never fails.
+/// Keys are lower-cased; `#` and `;` lines are comments; CRLF is accepted.
+enum INI {
+    static func sections(_ text: String) -> [(header: String, values: [String: String])] {
+        var sections: [(header: String, values: [String: String])] = []
+        for raw in text.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if line.isEmpty || line.hasPrefix("#") || line.hasPrefix(";") { continue }
+            if line.hasPrefix("[") {
+                guard let close = line.firstIndex(of: "]") else { continue }
+                let header = line[line.index(after: line.startIndex)..<close]
+                    .trimmingCharacters(in: .whitespaces)
+                sections.append((header, [:]))
+            } else if let eq = line.firstIndex(of: "="), !sections.isEmpty {
+                let key = line[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+                let value = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+                if !key.isEmpty { sections[sections.count - 1].values[key] = value }
+            }
+        }
+        return sections
+    }
+}
+
 public struct AWSProfileConfig: Equatable, Sendable {
     public let name: String
     public let region: String?
@@ -17,21 +40,7 @@ public struct AWSProfileConfig: Equatable, Sendable {
 /// Reads `~/.aws/config`. Never fails: text that is not an AWS config yields [].
 public enum AWSConfigParser {
     public static func profiles(_ config: String) -> [AWSProfileConfig] {
-        var sections: [(header: String, values: [String: String])] = []
-        for raw in config.components(separatedBy: "\n") {
-            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            if line.isEmpty || line.hasPrefix("#") || line.hasPrefix(";") { continue }
-            if line.hasPrefix("[") {
-                guard let close = line.firstIndex(of: "]") else { continue }
-                let header = line[line.index(after: line.startIndex)..<close]
-                    .trimmingCharacters(in: .whitespaces)
-                sections.append((header, [:]))
-            } else if let eq = line.firstIndex(of: "="), !sections.isEmpty {
-                let key = line[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
-                let value = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
-                if !key.isEmpty { sections[sections.count - 1].values[key] = value }
-            }
-        }
+        let sections = INI.sections(config)
 
         var ssoURLs: [String: String] = [:]
         for s in sections {
@@ -104,5 +113,64 @@ public enum AWSSessionCache {
 
     private static func hex<D: Sequence>(_ digest: D) -> String where D.Element == UInt8 {
         digest.map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// Reads the Azure CLI's `~/.azure` files. Never fails; never keeps a token value.
+public enum AzureProfileParser {
+    public static func subscriptions(_ data: Data) -> [CloudProfile]? {
+        var data = data
+        if data.starts(with: [0xEF, 0xBB, 0xBF]) { data = data.dropFirst(3) }
+        guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let subs = root["subscriptions"] as? [[String: Any]] else { return nil }
+        return subs.compactMap { sub in
+            guard let name = sub["name"] as? String else { return nil }
+            let tenant = (sub["tenantDisplayName"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            let user = (sub["user"] as? [String: Any])?["name"] as? String
+            return CloudProfile(id: (sub["id"] as? String) ?? name, provider: .azure, name: name,
+                                detail: tenant ?? user ?? "",
+                                isDefault: (sub["isDefault"] as? Bool) ?? false,
+                                session: .unknown)
+        }
+    }
+
+    /// True when the MSAL cache holds at least one refresh token. Only counts entries.
+    public static func isSignedIn(tokenCache: Data) -> Bool {
+        guard let root = (try? JSONSerialization.jsonObject(with: tokenCache)) as? [String: Any],
+              let refresh = root["RefreshToken"] as? [String: Any] else { return false }
+        return !refresh.isEmpty
+    }
+}
+
+/// Reads gcloud's `configurations/config_<name>` INI and credential expiry.
+public enum GCloudParser {
+    public static func configuration(name: String, ini: String)
+        -> (account: String?, project: String?, region: String?) {
+        let sections = INI.sections(ini)
+        func value(_ section: String, _ key: String) -> String? {
+            let v = sections.first { $0.header == section }?.values[key]
+            return (v?.isEmpty ?? true) ? nil : v
+        }
+        return (value("core", "account"), value("core", "project"), value("compute", "region"))
+    }
+
+    /// Naive UTC `yyyy-MM-dd HH:mm:ss` with optional fractional seconds.
+    public static func tokenExpiry(_ raw: String) -> Date? {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        var whole = text
+        var fraction = 0.0
+        if let dot = text.firstIndex(of: ".") {
+            whole = String(text[..<dot])
+            let digits = text[text.index(after: dot)...]
+            guard !digits.isEmpty, digits.allSatisfy(\.isNumber),
+                  let f = Double("0." + digits) else { return nil }
+            fraction = f
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return formatter.date(from: whole).map { $0.addingTimeInterval(fraction) }
     }
 }
