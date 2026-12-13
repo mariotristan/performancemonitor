@@ -202,6 +202,7 @@ final class MetricsEngine: ObservableObject {
     /// A local Ollama server's state, for the dashboard's Ollama tile.
     let ollama = OllamaMonitor()
     let docker = DockerMonitor()
+    let cloud = CloudAccountsMonitor()
     /// Notifications for the three tiles above; created once preferences are
     /// loaded. See ServiceAlertCoordinator.
     private var serviceAlerts: ServiceAlertCoordinator?
