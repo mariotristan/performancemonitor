@@ -59,11 +59,13 @@ public enum AWSConfigParser {
                 continue
             }
             let session = s.values["sso_session"]
-            out.append(AWSProfileConfig(name: name,
-                                        region: s.values["region"],
-                                        ssoSession: session,
-                                        ssoStartURL: s.values["sso_start_url"] ?? session.flatMap { ssoURLs[$0] },
-                                        loginSession: s.values["login_session"]))
+            let profile = AWSProfileConfig(name: name,
+                                           region: s.values["region"],
+                                           ssoSession: session,
+                                           ssoStartURL: s.values["sso_start_url"] ?? session.flatMap { ssoURLs[$0] },
+                                           loginSession: s.values["login_session"])
+            // The same name twice (`[default]` and `[profile default]`): the last section wins.
+            if let i = out.firstIndex(where: { $0.name == name }) { out[i] = profile } else { out.append(profile) }
         }
         return out
     }

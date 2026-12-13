@@ -636,3 +636,6 @@
 "Signed in" = "Angemeldet";
 "Expired" = "Abgelaufen";
 "No expiry info" = "Kein Ablaufdatum bekannt";
+"%dd %dh" = "%d T %d Std";
+"%dh %dm" = "%d Std %d Min";
+"%dm" = "%d Min";

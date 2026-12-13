@@ -83,6 +83,20 @@ public enum CloudAccounts {
         return out
     }
 
+    public enum TimeLeftFormat: Equatable, Sendable { case daysHours, hoursMinutes, minutes }
+
+    /// Which wording to use for a time left: under an hour, under a day, or a day and more.
+    public static func timeLeftFormat(hours: Int) -> TimeLeftFormat {
+        hours >= 24 ? .daysHours : hours > 0 ? .hoursMinutes : .minutes
+    }
+
+    /// A session whose expiry has passed by `now` counts as expired, even if the
+    /// snapshot was taken while it was still active.
+    public static func effective(_ session: CloudSession, now: Date) -> CloudSession {
+        if case .active(let until?) = session, until <= now { return .expired(at: until) }
+        return session
+    }
+
     /// Whole hours and minutes from `now` until `until`, rounded down; both zero
     /// when under a minute (or already past). Hours are not folded into days.
     public static func timeLeft(until: Date, now: Date) -> (hours: Int, minutes: Int) {
@@ -101,7 +115,7 @@ public enum CloudAccounts {
     private static func sorted(_ list: [CloudProfile]) -> [CloudProfile] {
         list.sorted { a, b in
             if a.isDefault != b.isDefault { return a.isDefault }
-            return a.name < b.name
+            return a.name.localizedStandardCompare(b.name) == .orderedAscending
         }
     }
 

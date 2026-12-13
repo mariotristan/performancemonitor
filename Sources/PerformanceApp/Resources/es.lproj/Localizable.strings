@@ -636,3 +636,6 @@
 "Signed in" = "Sesión iniciada";
 "Expired" = "Caducada";
 "No expiry info" = "Sin datos de caducidad";
+"%dd %dh" = "%d d %d h";
+"%dh %dm" = "%d h %d min";
+"%dm" = "%d min";

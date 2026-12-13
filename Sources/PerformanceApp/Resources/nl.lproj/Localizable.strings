@@ -636,3 +636,6 @@
 "Signed in" = "Aangemeld";
 "Expired" = "Verlopen";
 "No expiry info" = "Geen verloopinfo";
+"%dd %dh" = "%d d %d u";
+"%dh %dm" = "%d u %d min";
+"%dm" = "%d min";

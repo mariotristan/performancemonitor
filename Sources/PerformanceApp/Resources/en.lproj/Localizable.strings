@@ -636,3 +636,6 @@
 "Signed in" = "Signed in";
 "Expired" = "Expired";
 "No expiry info" = "No expiry info";
+"%dd %dh" = "%dd %dh";
+"%dh %dm" = "%dh %dm";
+"%dm" = "%dm";

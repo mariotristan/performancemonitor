@@ -289,4 +289,39 @@ struct CloudAccountsTests {
     @Test func noProvidersMeansNoRows() {
         #expect(CloudAccounts.visibleRows(available: 300, profileCounts: [], noteLines: 1) == [])
     }
+
+    @Test func timeLeftFormatPicksByMagnitude() {
+        #expect(CloudAccounts.timeLeftFormat(hours: 0) == .minutes)
+        #expect(CloudAccounts.timeLeftFormat(hours: 1) == .hoursMinutes)
+        #expect(CloudAccounts.timeLeftFormat(hours: 23) == .hoursMinutes)
+        #expect(CloudAccounts.timeLeftFormat(hours: 24) == .daysHours)
+    }
+
+    @Test func anActiveSessionPastItsExpiryIsEffectivelyExpired() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        #expect(CloudAccounts.effective(.active(until: now.addingTimeInterval(-1)), now: now) == .expired(at: now.addingTimeInterval(-1)))
+        #expect(CloudAccounts.effective(.active(until: now.addingTimeInterval(60)), now: now) == .active(until: now.addingTimeInterval(60)))
+        #expect(CloudAccounts.effective(.active(until: nil), now: now) == .active(until: nil))
+    }
+
+    @Test func duplicateAWSProfileNamesKeepTheLastSection() {
+        let p = AWSConfigParser.profiles("[default]\nregion = us-east-1\n[profile default]\nregion = eu-west-1\n[profile b]\nregion = x\n")
+        #expect(p.map(\.name) == ["default", "b"])
+        #expect(p[0].region == "eu-west-1")
+    }
+
+    @Test func profilesSortWithoutRegardToCase() {
+        func profile(_ name: String, _ isDefault: Bool = false) -> CloudProfile {
+            CloudProfile(id: name, provider: .aws, name: name, detail: "", isDefault: isDefault, session: .unknown)
+        }
+        struct Files: CloudFileSource {
+            func data(at p: String) -> Data? {
+                p == ".aws/config" ? Data("[profile beta]\n[profile Alpha]\n[profile charlie]\n[default]\n".utf8) : nil
+            }
+            func fileNames(inHomeRelativeDirectory path: String) -> [String] { [] }
+            func gcloudTokenExpiries() -> [String: String] { [:] }
+        }
+        let names = CloudAccounts.snapshot(files: Files(), now: Date()).profiles[.aws]?.map(\.name)
+        #expect(names == ["default", "Alpha", "beta", "charlie"])
+    }
 }

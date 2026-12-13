@@ -1413,12 +1413,14 @@ struct CloudAccountsTile: View {
         let shown = CloudAccounts.visibleRows(available: Double(height / s) - 110, profileCounts: counts, noteLines: noteLines)
         let hidden = zip(counts, shown).reduce(0) { $0 + $1.0 - $1.1 }
         let plan = zip(configured, zip(counts, shown)).map { (name: $0.0.1, provider: $0.0.0, rows: $0.1.1) }
-        return VStack(alignment: .leading, spacing: 6 * s) {
+        return TimelineView(.periodic(from: .now, by: 30)) { context in
+          let now = context.date
+          VStack(alignment: .leading, spacing: 6 * s) {
             ForEach(plan, id: \.name) { item in
                 if item.rows > 0 {
                     let all = snapshot.profiles[item.provider] ?? []
-                    header(item.name, all)
-                    ForEach(all.prefix(item.rows)) { row($0) }
+                    header(item.name, all, now: now)
+                    ForEach(all.prefix(item.rows)) { row($0, now: now) }
                 }
             }
             if hidden > 0 {
@@ -1430,6 +1432,7 @@ struct CloudAccountsTile: View {
             if !missing.isEmpty {
                 note(String(format: String(localized: "Not configured: %@"), missing.joined(separator: ", ")))
             }
+          }
         }
     }
 
@@ -1441,8 +1444,8 @@ struct CloudAccountsTile: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func header(_ name: String, _ profiles: [CloudProfile]) -> some View {
-        let active = profiles.filter { if case .active = $0.session { true } else { false } }.count
+    private func header(_ name: String, _ profiles: [CloudProfile], now: Date) -> some View {
+        let active = profiles.filter { if case .active = CloudAccounts.effective($0.session, now: now) { true } else { false } }.count
         return HStack {
             Text(name).font(.system(size: 14 * s, weight: .semibold, design: .rounded))
                 .foregroundStyle(DS.Ink.primary)
@@ -1454,8 +1457,8 @@ struct CloudAccountsTile: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func row(_ p: CloudProfile) -> some View {
-        let status = statusText(p.session)
+    private func row(_ p: CloudProfile, now: Date) -> some View {
+        let status = statusText(CloudAccounts.effective(p.session, now: now), now: now)
         return HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
             VStack(alignment: .leading, spacing: 2 * s) {
                 Text(p.name).font(.system(size: 13 * s, weight: .semibold, design: .rounded))
@@ -1472,15 +1475,17 @@ struct CloudAccountsTile: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func statusText(_ session: CloudSession) -> (text: String, color: Color) {
+    private func statusText(_ session: CloudSession, now: Date) -> (text: String, color: Color) {
         switch session {
         case .active(let until):
             guard let until else { return (String(localized: "Signed in"), DS.Severity.good) }
-            let left = CloudAccounts.timeLeft(until: until, now: Date())
+            let left = CloudAccounts.timeLeft(until: until, now: now)
             let span: String
-            if left.hours >= 24 { span = "\(left.hours / 24)d \(left.hours % 24)h" }
-            else if left.hours > 0 { span = "\(left.hours)h \(left.minutes)m" }
-            else { span = "\(max(1, left.minutes))m" }
+            switch CloudAccounts.timeLeftFormat(hours: left.hours) {
+            case .daysHours: span = String(format: String(localized: "%dd %dh"), left.hours / 24, left.hours % 24)
+            case .hoursMinutes: span = String(format: String(localized: "%dh %dm"), left.hours, left.minutes)
+            case .minutes: span = String(format: String(localized: "%dm"), max(1, left.minutes))
+            }
             return (String(format: String(localized: "%@ left"), span), DS.Severity.good)
         case .expired: return (String(localized: "Expired"), DS.Severity.critical)
         case .noExpiry: return (String(localized: "No expiry info"), DS.Ink.tertiary)

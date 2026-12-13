@@ -635,3 +635,6 @@
 "Signed in" = "已登录";
 "Expired" = "已过期";
 "No expiry info" = "无到期信息";
+"%dd %dh" = "%d天 %d小时";
+"%dh %dm" = "%d小时 %d分钟";
+"%dm" = "%d分钟";

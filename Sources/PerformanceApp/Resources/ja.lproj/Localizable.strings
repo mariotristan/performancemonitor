@@ -636,3 +636,6 @@
 "Signed in" = "サインイン済み";
 "Expired" = "期限切れ";
 "No expiry info" = "有効期限の情報なし";
+"%dd %dh" = "%d日 %d時間";
+"%dh %dm" = "%d時間 %d分";
+"%dm" = "%d分";

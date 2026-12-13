@@ -636,3 +636,6 @@
 "Signed in" = "Connecté";
 "Expired" = "Expiré";
 "No expiry info" = "Pas d’info d’expiration";
+"%dd %dh" = "%d j %d h";
+"%dh %dm" = "%d h %d min";
+"%dm" = "%d min";
