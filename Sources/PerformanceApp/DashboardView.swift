@@ -19,6 +19,8 @@ struct DashboardView: View {
 
     @State private var isContentVisible = true
     @State private var window: NSWindow?
+    /// In full screen every tile is fitted on screen at once; in a window it scrolls.
+    @State private var isFullScreen = false
     @AppStorage("dashboard.keepOnTop") private var keepOnTop = false
 
     // Base sizes, at scale 1. Everything below is multiplied by the window's scale.
@@ -92,19 +94,29 @@ struct DashboardView: View {
             guard let win = note.object as? NSWindow, win === window else { return }
             win.level = .normal
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { note in
+            guard let win = note.object as? NSWindow, win === window else { return }
+            isFullScreen = true
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { note in
             guard let win = note.object as? NSWindow, win === window else { return }
+            isFullScreen = false
             win.level = keepOnTop ? .floating : .normal
         }
     }
 
     private var content: some View {
         GeometryReader { geo in
-            let scale = CGFloat(DashboardLayout.scale(width: geo.size.width, height: geo.size.height))
             // The speed test, services, AI usage and Ollama tiles come after the user's panels.
             let tileCount = panels.count + visibleTiles.count
-            let columns = DashboardLayout.columns(width: geo.size.width, tileCount: tileCount)
-            let rows = DashboardLayout.rows(tileCount: tileCount, columns: columns)
+            // Full screen: pick the columns and scale that put every tile on screen.
+            let fit = isFullScreen
+                ? DashboardLayout.fit(width: Double(geo.size.width), height: Double(geo.size.height), tileCount: tileCount)
+                : nil
+            let scale = fit.map { CGFloat($0.scale) }
+                ?? CGFloat(DashboardLayout.scale(width: geo.size.width, height: geo.size.height))
+            let columns = fit?.columns ?? DashboardLayout.columns(width: geo.size.width, tileCount: tileCount)
+            let rows = fit?.rows ?? DashboardLayout.rows(tileCount: tileCount, columns: columns)
             let gap = Self.gap * scale
             // What the padding, header, verdict and the gaps between them take; all
             // of it grows with the scale, so what is left can be shared out between
@@ -114,7 +126,7 @@ struct DashboardView: View {
                 available: Double(geo.size.height - chrome),
                 rows: rows, gap: Double(gap), minimum: Double(Self.minimumTileHeight * scale)))
 
-            ScrollView {
+            ScrollView(fit == nil ? [.vertical] : []) {
                 VStack(alignment: .leading, spacing: gap) {
                     header(scale: scale)
                     VerdictBanner(engine: engine, alerts: engine.alerts, openPanel: openDetail)
