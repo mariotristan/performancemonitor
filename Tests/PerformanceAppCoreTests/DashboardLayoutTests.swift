@@ -86,3 +86,36 @@ struct DashboardLayoutTests {
         #expect(DashboardLayout.tileHeight(available: 400, rows: 0, gap: 16, minimum: 260) == 260)
     }
 }
+
+@Suite("DashboardLayout fit")
+struct DashboardLayoutFitTests {
+    private func heightUsed(_ f: DashboardLayout.Fit) -> Double {
+        // chrome + rows of minimum-height tiles + gaps, all at the fit's scale
+        f.scale * (146 + 270 * Double(f.rows) + 14 * Double(f.rows - 1))
+    }
+
+    @Test func thirteenTilesOnA1080pScreenFitWithoutScrolling() throws {
+        let f = try #require(DashboardLayout.fit(width: 1920, height: 1080, tileCount: 13))
+        #expect(heightUsed(f) <= 1080 + 0.001)
+        #expect(f.columns * f.rows >= 13)
+    }
+
+    @Test func aFewTilesGrowToFillTheScreen() throws {
+        let f = try #require(DashboardLayout.fit(width: 1920, height: 1080, tileCount: 2))
+        #expect(f.columns == 2)
+        #expect(f.rows == 1)
+    }
+
+    @Test func neverMoreColumnsThanTiles() throws {
+        let f = try #require(DashboardLayout.fit(width: 5000, height: 1200, tileCount: 3))
+        #expect(f.columns <= 3)
+    }
+
+    @Test func aTinyScreenGivesUpAndLetsItScroll() {
+        #expect(DashboardLayout.fit(width: 500, height: 400, tileCount: 13) == nil)
+    }
+
+    @Test func noTilesIsNotAFit() {
+        #expect(DashboardLayout.fit(width: 1920, height: 1080, tileCount: 0) == nil)
+    }
+}

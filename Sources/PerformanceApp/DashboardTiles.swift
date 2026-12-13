@@ -355,6 +355,9 @@ struct NetworkTile: View {
             .frame(minHeight: 60, maxHeight: .infinity)
             HStack(alignment: .top, spacing: 16 * s) {
                 VStack(spacing: 4 * s) {
+                    if let ssid = engine.wifiSSID, !ssid.isEmpty {
+                        StatLine(label: String(localized: "Network"), value: ssid)
+                    }
                     StatLine(label: String(localized: "Local IP"), value: primaryAddress)
                     StatLine(label: String(localized: "Public IP"), value: publicIPText)
                     if let ms = engine.pingLatencyMs {

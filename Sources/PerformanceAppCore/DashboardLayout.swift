@@ -34,4 +34,38 @@ public enum DashboardLayout {
         let each = (available - gap * Double(rows - 1)) / Double(rows)
         return max(each, minimum)
     }
+
+    /// How a full-screen dashboard lays out so every tile is on screen at once.
+    public struct Fit: Equatable {
+        public let columns: Int
+        public let rows: Int
+        public let scale: Double
+    }
+
+    /// Below this the type would be too small to read, so the dashboard scrolls instead.
+    static let minimumFitScale = 0.55
+    static let maximumFitColumns = 8
+    static let baseTileHeight = 270.0
+    static let baseChrome = 146.0
+    static let baseGap = 14.0
+    static let basePadding = 40.0
+
+    /// The column count that lets every tile, at its smallest, fit the window at the
+    /// largest scale, or nil when even the best choice would be unreadably small.
+    /// Tiles then stretch to fill whatever room is left over.
+    public static func fit(width: Double, height: Double, tileCount: Int) -> Fit? {
+        guard tileCount > 0, width > 0, height > 0 else { return nil }
+        var best: Fit?
+        for columns in 1...min(tileCount, maximumFitColumns) {
+            let rows = self.rows(tileCount: tileCount, columns: columns)
+            let neededWidth = basePadding + minimumTileWidth * Double(columns) + baseGap * Double(columns - 1)
+            let neededHeight = baseChrome + baseTileHeight * Double(rows) + baseGap * Double(rows - 1)
+            let scale = min(width / neededWidth, height / neededHeight, maximumScale)
+            if best == nil || scale > best!.scale + 0.0001 {
+                best = Fit(columns: columns, rows: rows, scale: scale)
+            }
+        }
+        guard let fit = best, fit.scale >= minimumFitScale else { return nil }
+        return fit
+    }
 }
