@@ -1408,20 +1408,18 @@ struct CloudAccountsTile: View {
     private func loaded(_ snapshot: CloudSnapshot) -> some View {
         let configured = Self.names.filter { snapshot.isConfigured($0.0) }
         let missing = Self.names.filter { !snapshot.isConfigured($0.0) }.map(\.1)
-        // Line budget: a header costs one line, a profile two, the note one.
-        var budget = max(2, Int((height - 110 * s) / (20 * s)) - (missing.isEmpty ? 0 : 1))
-        var hidden = 0
-        var plan: [(name: String, all: [CloudProfile], fit: (header: Bool, rows: Int))] = []
-        for (provider, name) in configured {
-            let all = snapshot.profiles[provider] ?? []
-            let fit = Self.take(all.count, budget: &budget)
-            hidden += all.count - fit.rows
-            plan.append((name, all, fit))
-        }
+        let counts = configured.map { (snapshot.profiles[$0.0] ?? []).count }
+        let noteLines = missing.isEmpty ? 0 : 2
+        let shown = CloudAccounts.visibleRows(available: Double(height / s) - 110, profileCounts: counts, noteLines: noteLines)
+        let hidden = zip(counts, shown).reduce(0) { $0 + $1.0 - $1.1 }
+        let plan = zip(configured, zip(counts, shown)).map { (name: $0.0.1, provider: $0.0.0, rows: $0.1.1) }
         return VStack(alignment: .leading, spacing: 6 * s) {
             ForEach(plan, id: \.name) { item in
-                if item.fit.header { header(item.name, item.all) }
-                ForEach(item.all.prefix(item.fit.rows)) { row($0) }
+                if item.rows > 0 {
+                    let all = snapshot.profiles[item.provider] ?? []
+                    header(item.name, all)
+                    ForEach(all.prefix(item.rows)) { row($0) }
+                }
             }
             if hidden > 0 {
                 Text(String(format: String(localized: "+%d more"), hidden))
@@ -1435,19 +1433,11 @@ struct CloudAccountsTile: View {
         }
     }
 
-    /// Spends the line budget on one provider: its header plus as many two-line rows as fit.
-    private static func take(_ count: Int, budget: inout Int) -> (header: Bool, rows: Int) {
-        guard budget >= 3 else { return (false, 0) }
-        budget -= 1
-        let rows = min(count, budget / 2)
-        budget -= rows * 2
-        return (true, rows)
-    }
-
     private func note(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 12 * s, weight: .medium, design: .rounded))
             .foregroundStyle(DS.Ink.secondary)
+            .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
     }
 

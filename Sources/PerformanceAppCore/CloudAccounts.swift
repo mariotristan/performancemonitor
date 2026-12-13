@@ -47,6 +47,42 @@ public struct CloudSnapshot: Equatable, Sendable {
 }
 
 public enum CloudAccounts {
+    /// Heights in unscaled points, as the tile draws them (header text plus its
+    /// 6pt spacing, a two-line profile plus spacing, the "+N more" line, a note line).
+    public static let headerCost = 23.0
+    public static let rowCost = 43.0
+    public static let moreCost = 19.0
+    public static let noteLineCost = 18.0
+
+    /// How many profile rows to draw under each configured provider, in order.
+    /// `available` is the room for the whole list in unscaled points (the tile's
+    /// height divided by its scale, minus its own chrome); `noteLines` is how many
+    /// lines the "Not configured" note needs (0 when it is not shown).
+    /// A provider with 0 rows gets no header either. When anything is cut off, room
+    /// for the "+N more" line is kept; the first provider always shows a row.
+    public static func visibleRows(available: Double, profileCounts: [Int], noteLines: Int) -> [Int] {
+        guard !profileCounts.isEmpty else { return [] }
+        let note = noteLines > 0 ? Double(noteLines) * noteLineCost + 6 : 0
+        let budget = available - note
+        let all = profileCounts.reduce(0.0) { $0 + headerCost + Double($1) * rowCost }
+        if all <= budget { return profileCounts }
+
+        var remaining = budget - moreCost
+        var out: [Int] = []
+        for count in profileCounts {
+            let fit = Int((remaining - headerCost) / rowCost)
+            if count > 0, fit >= 1 {
+                let rows = min(count, fit)
+                out.append(rows)
+                remaining -= headerCost + Double(rows) * rowCost
+            } else {
+                out.append(0)
+            }
+        }
+        if out.allSatisfy({ $0 == 0 }), let first = profileCounts.first, first > 0 { out[0] = 1 }
+        return out
+    }
+
     /// Whole hours and minutes from `now` until `until`, rounded down; both zero
     /// when under a minute (or already past). Hours are not folded into days.
     public static func timeLeft(until: Date, now: Date) -> (hours: Int, minutes: Int) {
