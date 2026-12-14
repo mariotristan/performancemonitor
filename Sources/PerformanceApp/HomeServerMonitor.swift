@@ -122,13 +122,28 @@ final class HomeServerMonitor: ObservableObject {
         request.httpMethod = "GET"
         let start = ContinuousClock.now
         do {
-            let (data, response) = try await session.data(for: request)
+            let (data, response) = try await session.data(for: request, delegate: RedirectRefuser())
             let elapsed = ContinuousClock.now - start
             let ms = Int(elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
             return HomeServerRules.check(statusCode: (response as? HTTPURLResponse)?.statusCode,
                                          milliseconds: ms, body: data)
         } catch {
             return .down
+        }
+    }
+}
+
+/// Refuses every redirect, so a service can never send the app to another host.
+private final class RedirectRefuser: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        if let from = task.originalRequest?.url, let to = request.url,
+           HomeServerRules.allowsRedirect(from: from, to: to) {
+            completionHandler(request)
+        } else {
+            completionHandler(nil)
         }
     }
 }

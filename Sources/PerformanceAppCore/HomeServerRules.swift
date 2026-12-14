@@ -61,6 +61,10 @@ public enum HomeServerRules {
         return out
     }
 
+    /// Whether an HTTP redirect from `original` to `target` may be followed. Never:
+    /// requests go only to the configured host, so the 3xx response is the result.
+    public static func allowsRedirect(from original: URL, to target: URL) -> Bool { false }
+
     public static func check(statusCode: Int?, milliseconds: Int, body: Data) -> ServiceCheck {
         guard let code = statusCode, code < 500 else { return .down }
         var version: String?

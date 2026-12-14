@@ -4,6 +4,12 @@ import Foundation
 
 @Suite("Home server")
 struct HomeServerStatusTests {
+    @Test func redirectsAreNeverFollowed() {
+        let from = URL(string: "http://192.168.1.10:32400/identity")!
+        #expect(!HomeServerRules.allowsRedirect(from: from, to: URL(string: "https://other.example/x")!))
+        #expect(!HomeServerRules.allowsRedirect(from: from, to: URL(string: "http://192.168.1.10:32400/login")!))
+    }
+
     private let sensors = """
     coretemp-isa-0000
     Adapter: ISA adapter
