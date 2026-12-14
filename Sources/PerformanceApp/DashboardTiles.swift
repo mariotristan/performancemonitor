@@ -1504,12 +1504,13 @@ struct HomeServerTile: View {
     @Environment(\.dashScale) private var s
     @State private var showingSettings = false
 
-    /// Space taken by everything except the service and container rows, in base
-    /// points: the tile's chrome and header, the host line, four metric rows and
-    /// the spacing between them. `visibleRows` is given what is left.
+    /// Space taken by the tile's own chrome and title row, in base points.
+    /// `readingCost` adds the host line, four metric rows and their spacing, and
+    /// `failureLineCost` a failure message (up to three lines once translated).
+    /// `visibleRows` is given what is left.
     private static let chromeCost = 110.0
     private static let readingCost = 110.0
-    private static let failureLineCost = 34.0
+    private static let failureLineCost = 52.0
 
     var body: some View {
         DashTile(panel: nil, color: DS.Accent.disk, title: String(localized: "Home server"),
@@ -1524,7 +1525,9 @@ struct HomeServerTile: View {
         }) {
             content
         }
-        .task { await monitor.poll() }
+        // Polling pauses while the settings are open (a half-typed host must not
+        // be contacted) and a fresh round starts when they close.
+        .task(id: showingSettings) { if !showingSettings { await monitor.poll() } }
     }
 
     @ViewBuilder
@@ -1555,6 +1558,7 @@ struct HomeServerTile: View {
                                                 containerCount: containers.count)
         let hidden = (snapshot.services.count - shown.services) + (containers.count - shown.containers)
         return VStack(alignment: .leading, spacing: 6 * s) {
+            if let failure = snapshot.failure { failureLine(failure) }
             if let reading { overview(reading) }
             if shown.services > 0 {
                 sectionHeader(String(localized: "Services"), trailing: nil)
@@ -1572,7 +1576,6 @@ struct HomeServerTile: View {
                     .foregroundStyle(DS.Ink.tertiary)
             }
             Spacer(minLength: 0)
-            if let failure = snapshot.failure { failureLine(failure) }
         }
     }
 
@@ -1760,6 +1763,5 @@ private struct HomeServerSettings: View {
         }
         .padding(16)
         .frame(width: 380)
-        .onDisappear { Task { await monitor.refresh() } }
     }
 }
