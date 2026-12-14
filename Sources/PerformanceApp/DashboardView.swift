@@ -171,7 +171,17 @@ struct DashboardView: View {
             // The green window button already does this, but it is easy to miss
             // under the transparent title bar, so the header says it in words.
             Button {
-                window?.toggleFullScreen(nil)
+                guard let win = window else { return }
+                // A window that reopens in a macOS tiled state (Fill, Left, ...)
+                // gets a green-button menu without "Enter Full Screen". The API
+                // itself still works as long as the window may go full screen
+                // and sits at an ordinary level, so make sure of both first.
+                if !win.styleMask.contains(.fullScreen) {
+                    win.collectionBehavior.remove(.fullScreenNone)
+                    win.collectionBehavior.insert(.fullScreenPrimary)
+                    win.level = .normal
+                }
+                win.toggleFullScreen(nil)
             } label: {
                 Label(isFullScreen ? String(localized: "Exit full screen") : String(localized: "Full screen"),
                       systemImage: isFullScreen ? "arrow.down.right.and.arrow.up.left"
