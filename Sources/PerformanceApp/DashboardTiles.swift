@@ -877,13 +877,21 @@ struct ServicesTile: View {
             .accessibilityLabel(String(localized: "Check now"))
         }) {
             VStack(spacing: 6 * s) {
-                ForEach(ServiceStatusMonitor.providers) { provider in
-                    row(provider)
+                // The rows scroll when they do not all fit, so the footer below is
+                // never pushed onto the tile's border.
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 6 * s) {
+                        ForEach(ServiceStatusMonitor.providers) { provider in
+                            row(provider)
+                        }
+                    }
                 }
-                Spacer(minLength: 0)
+                .scrollBounceBehavior(.basedOnSize)
                 Text(footer)
                     .font(.system(size: 11 * s, weight: .medium, design: .rounded))
                     .foregroundStyle(DS.Ink.tertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
