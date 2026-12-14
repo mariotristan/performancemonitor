@@ -672,3 +672,9 @@
 "User" = "Gebruiker";
 "Key path" = "Sleutelpad";
 "One per line: Name | URL. Only addresses on the host above are checked." = "Eén per regel: Naam | URL. Alleen adressen op de host hierboven worden gecontroleerd.";
+"Active" = "Actief";
+"Not active" = "Niet actief";
+"Token invalid" = "Token ongeldig";
+"No active account" = "Geen actief account";
+"The GitHub CLI (gh) is not installed." = "De GitHub CLI (gh) is niet geïnstalleerd.";
+"No GitHub account is signed in. Run gh auth login." = "Geen GitHub-account aangemeld. Voer gh auth login uit.";

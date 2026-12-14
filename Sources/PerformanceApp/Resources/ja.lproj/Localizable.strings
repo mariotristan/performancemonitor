@@ -672,3 +672,9 @@
 "User" = "ユーザー";
 "Key path" = "鍵のパス";
 "One per line: Name | URL. Only addresses on the host above are checked." = "1行に1件：名前 | URL。上のホストのアドレスのみ確認します。";
+"Active" = "有効";
+"Not active" = "無効";
+"Token invalid" = "トークンが無効です";
+"No active account" = "有効なアカウントがありません";
+"The GitHub CLI (gh) is not installed." = "GitHub CLI（gh）がインストールされていません。";
+"No GitHub account is signed in. Run gh auth login." = "サインイン中の GitHub アカウントがありません。gh auth login を実行してください。";

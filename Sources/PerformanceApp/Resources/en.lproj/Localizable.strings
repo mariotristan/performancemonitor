@@ -672,3 +672,9 @@
 "User" = "User";
 "Key path" = "Key path";
 "One per line: Name | URL. Only addresses on the host above are checked." = "One per line: Name | URL. Only addresses on the host above are checked.";
+"Active" = "Active";
+"Not active" = "Not active";
+"Token invalid" = "Token invalid";
+"No active account" = "No active account";
+"The GitHub CLI (gh) is not installed." = "The GitHub CLI (gh) is not installed.";
+"No GitHub account is signed in. Run gh auth login." = "No GitHub account is signed in. Run gh auth login.";
