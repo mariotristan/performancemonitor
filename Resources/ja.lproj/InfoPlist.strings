@@ -11,3 +11,6 @@
 "NSBluetoothAlwaysUsageDescription" = "Performance Monitorは、ペアリング済みのBluetoothデバイスとその接続状態を一覧表示します。";
 
 "NSLocalNetworkUsageDescription" = "Performance Monitorは、「ホームサーバー」タイルで設定したローカルネットワーク上のサーバーを確認できます。";
+
+"NSLocationUsageDescription" = "Performance Monitor は、macOS から Wi-Fi ネットワーク名を受け取るためだけにこれを必要とします。位置情報を読み取ったり保存したりすることはありません。";
+"NSLocationWhenInUseUsageDescription" = "Performance Monitor は、macOS から Wi-Fi ネットワーク名を受け取るためだけにこれを必要とします。位置情報を読み取ったり保存したりすることはありません。";

@@ -15,6 +15,7 @@
   - The Public IP row says "Off" when the lookup is switched off in Settings, instead of "Looking up…" for ever (dashboard and overview).
   - The dashboard drops out of "Keep on top" while it is full screen and goes back to it on leaving.
   - A **Full screen** button in the dashboard header, next to "Keep on top", switches to full screen and back (it reads "Exit full screen" while you are in it). The green window button and Ctrl+⌘+F still work.
+  - **The Wi-Fi name in the Network tile.** macOS hides the name of the Wi-Fi network from apps until Location Services is allowed for them, so the tile now shows a **Show Wi-Fi name** button. Clicking it asks for that permission; once allowed, the tile shows "Network: <name>". If you said no, it points you to System Settings instead. Nothing is asked until you click, and the app never reads, uses or stores your location.
   - The Cloud and Home server tiles list every profile, service and container: when they do not all fit the tile they scroll, instead of ending in "+N more". The CPU row in the Home server tile no longer cuts off "Load 0.38 per core".
   - The Services tile's footer ("Each provider's own status page · checked …") no longer spills over the tile's border when the four rows are tall; the rows scroll instead.
   - VoiceOver: each tile is announced by name, panel tiles read as one button, label and value pairs are read together, and the speed test figures say "Download" and "Upload" instead of the arrow symbols.

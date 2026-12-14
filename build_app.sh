@@ -119,6 +119,10 @@ assemble_variant() {
     <string>Personal use</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSLocationUsageDescription</key>
+    <string>Performance Monitor only needs this so macOS will tell it the name of your Wi-Fi network. It never reads or stores your location.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Performance Monitor only needs this so macOS will tell it the name of your Wi-Fi network. It never reads or stores your location.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>Performance Monitor lists your paired Bluetooth devices and their connection status.</string>
     <key>NSLocalNetworkUsageDescription</key>

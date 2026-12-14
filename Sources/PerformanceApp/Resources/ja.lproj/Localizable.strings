@@ -92,6 +92,8 @@
 /* MARK: - SettingsView: Updates tab */
 "Update notifications are disabled. Enable them in System Settings → Notifications → Performance Monitor." = "アップデート通知はオフになっています。システム設定 → 通知 → Performance Monitor でオンにしてください。";
 "Open Settings" = "設定を開く";
+"Show Wi-Fi name" = "Wi-Fi名を表示";
+"Allow Location Services to show the Wi-Fi name" = "Wi-Fi名を表示するには位置情報サービスを許可してください";
 "Current version" = "現在のバージョン";
 "Beta channel" = "ベータチャンネル";
 "Also receive beta updates" = "ベータ版の更新も受け取る";

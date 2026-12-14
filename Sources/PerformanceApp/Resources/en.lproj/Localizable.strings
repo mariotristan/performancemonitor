@@ -92,6 +92,8 @@
 /* MARK: - SettingsView: Updates tab */
 "Update notifications are disabled. Enable them in System Settings → Notifications → Performance Monitor." = "Update notifications are disabled. Enable them in System Settings → Notifications → Performance Monitor.";
 "Open Settings" = "Open Settings";
+"Show Wi-Fi name" = "Show Wi-Fi name";
+"Allow Location Services to show the Wi-Fi name" = "Allow Location Services to show the Wi-Fi name";
 "Current version" = "Current version";
 "Beta channel" = "Beta channel";
 "Also receive beta updates" = "Also receive beta updates";

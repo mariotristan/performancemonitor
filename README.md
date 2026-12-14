@@ -192,6 +192,7 @@ The build script compiles a release binary, assembles the `.app` bundle (under t
 | Permission | Why |
 |---|---|
 | Bluetooth | Read paired device names and battery levels |
+| Location Services | Optional, and only asked when you click **Show Wi-Fi name** in the Network tile. macOS hides the Wi-Fi network name from every app until this is allowed. The app never reads, uses or stores your location |
 
 No telemetry, no analytics, no account. Every measurement is taken and displayed on your own machine, except in the optional Home server tiles (off by default), which read your own servers'.
 The app makes three network requests on its own: an update check against GitHub, an optional public-IP lookup

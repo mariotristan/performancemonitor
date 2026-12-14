@@ -11,3 +11,6 @@
 "NSBluetoothAlwaysUsageDescription" = "Performance Monitor affiche vos appareils Bluetooth couplés et leur état de connexion.";
 
 "NSLocalNetworkUsageDescription" = "Performance Monitor peut vérifier un serveur de votre réseau local que vous configurez dans la vignette « Serveur domestique ».";
+
+"NSLocationUsageDescription" = "Performance Monitor a seulement besoin de cela pour que macOS lui indique le nom de votre réseau Wi-Fi. Il ne lit ni ne stocke jamais votre position.";
+"NSLocationWhenInUseUsageDescription" = "Performance Monitor a seulement besoin de cela pour que macOS lui indique le nom de votre réseau Wi-Fi. Il ne lit ni ne stocke jamais votre position.";

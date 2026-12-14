@@ -310,7 +310,48 @@ struct DiskTile: View {
 
 struct NetworkTile: View {
     @ObservedObject var engine: MetricsEngine
+    @ObservedObject private var location: LocationPermission
     let height: CGFloat
+
+    init(engine: MetricsEngine, height: CGFloat) {
+        self.engine = engine
+        self.height = height
+        _location = ObservedObject(wrappedValue: engine.locationPermission)
+    }
+
+    /// The Wi-Fi name, or the one-click way to let macOS reveal it. macOS hides the
+    /// name from apps until Location Services is allowed for them; this app never
+    /// reads a location, and only asks when the user clicks.
+    @ViewBuilder
+    private var wifiNameRow: some View {
+        switch WiFiName.state(onWiFi: engine.isConnected && engine.connectionType == "Wi-Fi",
+                              ssid: engine.wifiSSID, authorization: location.authorization) {
+        case .name(let name):
+            StatLine(label: String(localized: "Network"), value: name)
+        case .canRequest:
+            wifiNameButton(String(localized: "Show Wi-Fi name"), icon: "wifi") { location.request() }
+        case .blocked:
+            wifiNameButton(String(localized: "Allow Location Services to show the Wi-Fi name"), icon: "location.slash") {
+                location.openSystemSettings()
+            }
+        case .notOnWiFi, .unknown:
+            EmptyView()
+        }
+    }
+
+    private func wifiNameButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(.system(size: 11 * s, weight: .medium, design: .rounded))
+                .foregroundStyle(DS.Ink.secondary)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 10 * s).padding(.vertical, 5 * s)
+                .background(Capsule().fill(DS.Surface.raised))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     /// "Off" when the lookup is switched off in Settings, rather than "Looking up…" forever.
     private var publicIPText: String {
@@ -355,9 +396,7 @@ struct NetworkTile: View {
             .frame(minHeight: 60, maxHeight: .infinity)
             HStack(alignment: .top, spacing: 16 * s) {
                 VStack(spacing: 4 * s) {
-                    if let ssid = engine.wifiSSID, !ssid.isEmpty {
-                        StatLine(label: String(localized: "Network"), value: ssid)
-                    }
+                    wifiNameRow
                     StatLine(label: String(localized: "Local IP"), value: primaryAddress)
                     StatLine(label: String(localized: "Public IP"), value: publicIPText)
                     if let ms = engine.pingLatencyMs {
@@ -371,6 +410,7 @@ struct NetworkTile: View {
                 }
             }
         }
+        .onAppear { location.refresh() }
     }
 
     private var sharedMax: Double { absoluteMax(engine.downloadHistory, engine.uploadHistory) }

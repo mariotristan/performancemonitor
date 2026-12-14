@@ -92,6 +92,8 @@
 /* MARK: - SettingsView: tabblad Updates */
 "Update notifications are disabled. Enable them in System Settings → Notifications → Performance Monitor." = "Updatemeldingen staan uit. Schakel ze in via Systeeminstellingen → Meldingen → Performance Monitor.";
 "Open Settings" = "Instellingen openen";
+"Show Wi-Fi name" = "Wifi-naam tonen";
+"Allow Location Services to show the Wi-Fi name" = "Sta locatievoorzieningen toe om de wifi-naam te tonen";
 "Current version" = "Huidige versie";
 "Beta channel" = "Bètakanaal";
 "Also receive beta updates" = "Ook bèta-updates ontvangen";

@@ -92,6 +92,8 @@
 /* MARK: - SettingsView : onglet Mises à jour */
 "Update notifications are disabled. Enable them in System Settings → Notifications → Performance Monitor." = "Les notifications de mise à jour sont désactivées. Activez-les dans Réglages Système → Notifications → Performance Monitor.";
 "Open Settings" = "Ouvrir les Réglages";
+"Show Wi-Fi name" = "Afficher le nom du Wi-Fi";
+"Allow Location Services to show the Wi-Fi name" = "Autorisez les services de localisation pour afficher le nom du Wi-Fi";
 "Current version" = "Version actuelle";
 "Beta channel" = "Canal bêta";
 "Also receive beta updates" = "Recevoir aussi les mises à jour bêta";

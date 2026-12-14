@@ -92,6 +92,8 @@
 /* MARK: - SettingsView: pestaña Actualizaciones */
 "Update notifications are disabled. Enable them in System Settings → Notifications → Performance Monitor." = "Las notificaciones de actualización están desactivadas. Actívalas en Ajustes del Sistema → Notificaciones → Performance Monitor.";
 "Open Settings" = "Abrir Ajustes";
+"Show Wi-Fi name" = "Mostrar nombre de Wi-Fi";
+"Allow Location Services to show the Wi-Fi name" = "Permite los Servicios de localización para mostrar el nombre de Wi-Fi";
 "Current version" = "Versión actual";
 "Beta channel" = "Canal beta";
 "Also receive beta updates" = "Recibir también actualizaciones beta";

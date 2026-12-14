@@ -91,6 +91,8 @@
 /* MARK: - SettingsView：更新标签页 */
 "Update notifications are disabled. Enable them in System Settings → Notifications → Performance Monitor." = "更新通知已关闭。请前往「系统设置」→「通知」→「Performance Monitor」中开启。";
 "Open Settings" = "打开系统设置";
+"Show Wi-Fi name" = "显示 Wi-Fi 名称";
+"Allow Location Services to show the Wi-Fi name" = "允许定位服务以显示 Wi-Fi 名称";
 "Current version" = "当前版本";
 "Beta channel" = "测试版通道";
 "Also receive beta updates" = "同时接收测试版更新";

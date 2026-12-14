@@ -10,3 +10,6 @@
 "NSBluetoothAlwaysUsageDescription" = "Performance Monitor 会列出你已配对的蓝牙设备及其连接状态。";
 
 "NSLocalNetworkUsageDescription" = "Performance Monitor 可以检查你在“家庭服务器”卡片中设置的本地网络上的服务器。";
+
+"NSLocationUsageDescription" = "Performance Monitor 只是需要它来让 macOS 告知你的 Wi-Fi 网络名称。它绝不会读取或存储你的位置。";
+"NSLocationWhenInUseUsageDescription" = "Performance Monitor 只是需要它来让 macOS 告知你的 Wi-Fi 网络名称。它绝不会读取或存储你的位置。";
