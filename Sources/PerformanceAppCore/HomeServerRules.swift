@@ -22,9 +22,6 @@ extension HomeServerReading {
 /// Pure rules for the home server tile. No I/O.
 public enum HomeServerRules {
     public static let maxServices = 8
-    public static let headerCost = 23.0
-    public static let rowCost = 22.0
-    public static let moreCost = 19.0
 
     private static func matches(_ s: String, first: (Character) -> Bool, rest: (Character) -> Bool) -> Bool {
         guard let f = s.first, first(f) else { return false }
@@ -107,33 +104,5 @@ public enum HomeServerRules {
             a += ["-o", o]
         }
         return a + ["-T", "\(user)@\(host)", script]
-    }
-
-    public static func visibleRows(available: Double, serviceCount: Int, containerCount: Int) -> (services: Int, containers: Int) {
-        guard available.isFinite else { return (0, 0) }
-        let s = max(serviceCount, 0), c = max(containerCount, 0)
-        let all = (s > 0 ? headerCost : 0) + (c > 0 ? headerCost : 0) + Double(s + c) * rowCost
-        if all <= available { return (s, c) }
-
-        func fit(_ room: Double) -> Int { max(Int((room - headerCost) / rowCost), 0) }
-        func cost(_ rows: Int) -> Double { rows > 0 ? headerCost + Double(rows) * rowCost : 0 }
-        let budget = available - moreCost
-        guard s > 0 else {
-            // Only containers: show what fits, forcing one row when a header and row fit at all.
-            let rows = min(c, fit(budget))
-            return (0, rows == 0 && available >= headerCost + rowCost ? 1 : 0)
-        }
-        // Services come first; the first service row is always shown.
-        let svc = max(min(s, fit(budget)), 1)
-        guard c > 0 else { return (svc, 0) }
-        let cont = min(c, fit(budget - cost(svc)))
-        if cont > 0 { return (svc, cont) }
-        // No container row fits: give up service rows only if that buys one container row.
-        var k = svc - 1
-        while k >= 1 {
-            if fit(budget - cost(k)) >= 1 { return (k, 1) }
-            k -= 1
-        }
-        return (svc, 0)
     }
 }

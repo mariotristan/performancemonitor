@@ -1408,27 +1408,22 @@ struct CloudAccountsTile: View {
     private func loaded(_ snapshot: CloudSnapshot) -> some View {
         let configured = Self.names.filter { snapshot.isConfigured($0.0) }
         let missing = Self.names.filter { !snapshot.isConfigured($0.0) }.map(\.1)
-        let counts = configured.map { (snapshot.profiles[$0.0] ?? []).count }
-        let noteLines = missing.isEmpty ? 0 : 2
-        let shown = CloudAccounts.visibleRows(available: Double(height / s) - 110, profileCounts: counts, noteLines: noteLines)
-        let hidden = zip(counts, shown).reduce(0) { $0 + $1.0 - $1.1 }
-        let plan = zip(configured, zip(counts, shown)).map { (name: $0.0.1, provider: $0.0.0, rows: $0.1.1) }
         return TimelineView(.periodic(from: .now, by: 30)) { context in
           let now = context.date
           VStack(alignment: .leading, spacing: 6 * s) {
-            ForEach(plan, id: \.name) { item in
-                if item.rows > 0 {
-                    let all = snapshot.profiles[item.provider] ?? []
-                    header(item.name, all, now: now)
-                    ForEach(all.prefix(item.rows)) { row($0, now: now) }
+            // Every profile is listed; when they do not all fit the tile, the list
+            // scrolls rather than hiding the rest behind a "+N more".
+            ScrollView(.vertical, showsIndicators: false) {
+              VStack(alignment: .leading, spacing: 6 * s) {
+                ForEach(configured, id: \.1) { provider, name in
+                    let all = snapshot.profiles[provider] ?? []
+                    header(name, all, now: now)
+                    ForEach(all) { row($0, now: now) }
                 }
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if hidden > 0 {
-                Text(String(format: String(localized: "+%d more"), hidden))
-                    .font(.system(size: 11 * s, weight: .medium, design: .rounded))
-                    .foregroundStyle(DS.Ink.tertiary)
-            }
-            Spacer(minLength: 0)
+            .scrollBounceBehavior(.basedOnSize)
             if !missing.isEmpty {
                 note(String(format: String(localized: "Not configured: %@"), missing.joined(separator: ", ")))
             }
@@ -1504,13 +1499,6 @@ struct HomeServerTile: View {
     @Environment(\.dashScale) private var s
     @State private var showingSettings = false
 
-    /// Space taken by the tile's own chrome and title row, in base points.
-    /// `readingCost` adds the host line, four metric rows and their spacing, and
-    /// `failureLineCost` a failure message (up to three lines once translated).
-    /// `visibleRows` is given what is left.
-    private static let chromeCost = 110.0
-    private static let readingCost = 110.0
-    private static let failureLineCost = 52.0
 
     private var title: String { monitor.displayName(default: monitor.defaultTitle) }
 
@@ -1552,33 +1540,26 @@ struct HomeServerTile: View {
     private func loaded(_ snapshot: HomeServerMonitor.Snapshot) -> some View {
         let reading = snapshot.reading
         let containers = reading.map { HomeServerRules.orderedContainers($0.containers) } ?? []
-        var fixed = Self.chromeCost
-        if reading != nil { fixed += Self.readingCost }
-        if snapshot.failure != nil { fixed += Self.failureLineCost }
-        let shown = HomeServerRules.visibleRows(available: Double(height / s) - fixed,
-                                                serviceCount: snapshot.services.count,
-                                                containerCount: containers.count)
-        let hidden = (snapshot.services.count - shown.services) + (containers.count - shown.containers)
-        return VStack(alignment: .leading, spacing: 6 * s) {
+        // Everything is listed; when it does not all fit the tile, it scrolls
+        // rather than hiding the rest behind a "+N more".
+        return ScrollView(.vertical, showsIndicators: false) {
+          VStack(alignment: .leading, spacing: 6 * s) {
             if let failure = snapshot.failure { failureLine(failure) }
             if let reading { overview(reading) }
-            if shown.services > 0 {
+            if !snapshot.services.isEmpty {
                 sectionHeader(String(localized: "Services"), trailing: nil)
-                ForEach(snapshot.services.prefix(shown.services)) { serviceRow($0) }
+                ForEach(snapshot.services) { serviceRow($0) }
             }
-            if shown.containers > 0, let reading {
+            if let reading, !containers.isEmpty {
                 let running = reading.containers.filter { $0.state == .running }.count
                 sectionHeader(String(localized: "Containers"),
                               trailing: String(format: String(localized: "%d of %d running"), running, reading.containers.count))
-                ForEach(containers.prefix(shown.containers)) { containerRow($0) }
+                ForEach(containers) { containerRow($0) }
             }
-            if hidden > 0 {
-                Text(String(format: String(localized: "+%d more"), hidden))
-                    .font(.system(size: 11 * s, weight: .medium, design: .rounded))
-                    .foregroundStyle(DS.Ink.tertiary)
-            }
-            Spacer(minLength: 0)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private func overview(_ r: HomeServerReading) -> some View {
@@ -1626,7 +1607,8 @@ struct HomeServerTile: View {
             .accessibilityHidden(true)
             Text(text).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
                 .foregroundStyle(color == DS.Ink.tertiary ? DS.Ink.primary : color)
-                .lineLimit(1).monospacedDigit().frame(minWidth: 70 * s, alignment: .trailing)
+                .lineLimit(1).monospacedDigit().fixedSize(horizontal: true, vertical: false)
+                .frame(minWidth: 70 * s, alignment: .trailing).layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(label + ", " + text)

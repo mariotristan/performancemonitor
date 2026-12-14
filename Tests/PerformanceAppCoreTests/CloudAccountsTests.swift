@@ -254,42 +254,6 @@ struct CloudAccountsTests {
         #expect(left(50 * 3600 + 5 * 60) == (50, 5))
     }
 
-    @Test func fewProfilesAllFit() {
-        #expect(CloudAccounts.visibleRows(available: 400, profileCounts: [2, 1], noteLines: 2) == [2, 1])
-    }
-
-    @Test func cutOffListLeavesRoomForTheMoreLine() {
-        let counts = [30, 5]
-        for available in stride(from: 40.0, through: 900.0, by: 7.0) {
-            let rows = CloudAccounts.visibleRows(available: available, profileCounts: counts, noteLines: 2)
-            guard rows.contains(where: { $0 > 0 }), zip(rows, counts).contains(where: { $0 < $1 }) else { continue }
-            let used = zip(rows, counts).reduce(0.0) { acc, pair in
-                pair.0 > 0 ? acc + CloudAccounts.headerCost + Double(pair.0) * CloudAccounts.rowCost : acc }
-            let note = 2 * CloudAccounts.noteLineCost + 6
-            // Either the forced single row, or everything plus the more line fits.
-            let forced = rows.reduce(0, +) == 1
-            #expect(forced || used + CloudAccounts.moreCost + note <= available)
-        }
-    }
-
-    @Test func aHeaderIsNeverOrphaned() {
-        for available in stride(from: 0.0, through: 600.0, by: 5.0) {
-            let rows = CloudAccounts.visibleRows(available: available, profileCounts: [4, 4, 4], noteLines: 1)
-            #expect(rows.count == 3)
-            // 0 rows means no header, so any shown header has at least one row by construction.
-            #expect(rows.reduce(0, +) >= 1)
-        }
-    }
-
-    @Test func zeroHeightStillShowsOneRow() {
-        #expect(CloudAccounts.visibleRows(available: 0, profileCounts: [3], noteLines: 2) == [1])
-        #expect(CloudAccounts.visibleRows(available: -50, profileCounts: [3, 2], noteLines: 0) == [1, 0])
-    }
-
-    @Test func noProvidersMeansNoRows() {
-        #expect(CloudAccounts.visibleRows(available: 300, profileCounts: [], noteLines: 1) == [])
-    }
-
     @Test func timeLeftFormatPicksByMagnitude() {
         #expect(CloudAccounts.timeLeftFormat(hours: 0) == .minutes)
         #expect(CloudAccounts.timeLeftFormat(hours: 1) == .hoursMinutes)
