@@ -47,6 +47,9 @@ final class HomeServerMonitor: ObservableObject {
         c.timeoutIntervalForRequest = 3
         c.timeoutIntervalForResource = 3
         c.waitsForConnectivity = false
+        c.httpCookieAcceptPolicy = .never
+        c.httpShouldSetCookies = false
+        c.urlCache = nil
         return URLSession(configuration: c)
     }()
 
@@ -65,6 +68,7 @@ final class HomeServerMonitor: ObservableObject {
     func poll() async {
         while !Task.isCancelled {
             await refresh()
+            guard !Task.isCancelled else { return }
             try? await Task.sleep(for: isConfigured ? Self.interval : Self.unconfiguredInterval)
         }
     }
@@ -74,7 +78,7 @@ final class HomeServerMonitor: ObservableObject {
             if state != .notConfigured { state = .notConfigured }
             return
         }
-        let host = host, user = user, keyPath = keyPath, timeout = Self.sshTimeout
+        let host = host, user = user, keyPath = keyPath, servicesText = servicesText, timeout = Self.sshTimeout
         let services = HomeServerRules.services(fromSettingsText: servicesText, host: host)
         if case .notConfigured = state { state = .checking }
 
@@ -87,7 +91,8 @@ final class HomeServerMonitor: ObservableObject {
         let result = await sshTask.value
         let serviceResults = await checks
         // Settings may have changed while this ran; drop a stale result.
-        guard isConfigured, self.host == host, self.user == user else { return }
+        guard isConfigured, self.host == host, self.user == user,
+              self.keyPath == keyPath, self.servicesText == servicesText else { return }
 
         let new: State
         switch result {
