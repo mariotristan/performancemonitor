@@ -640,3 +640,23 @@
 "%dd %dh" = "%d T %d Std";
 "%dh %dm" = "%d Std %d Min";
 "%dm" = "%d Min";
+
+/* MARK: - Home server tile */
+"Home server settings" = "Einstellungen für den Heimserver";
+"Set the host, user and key in the tile's settings. Nothing is requested until you do." = "Lege Host, Benutzer und Schlüssel in den Einstellungen der Kachel fest. Bis dahin wird nichts angefragt.";
+"Containers" = "Container";
+"%d of %d running" = "%d von %d laufen";
+"Load %.2f per core" = "Last %.2f pro Kern";
+"Up %@" = "Läuft seit %@";
+"Up" = "Läuft";
+"Down" = "Offline";
+"%d ms" = "%d ms";
+"Connect to this host once from Terminal to trust its key." = "Verbinde dich einmal im Terminal mit diesem Host, damit sein Schlüssel als vertrauenswürdig gilt.";
+"The server refused the key. Check the user and key path in the tile's settings." = "Der Server hat den Schlüssel abgelehnt. Prüfe Benutzer und Schlüsselpfad in den Einstellungen der Kachel.";
+"The server could not be reached." = "Der Server ist nicht erreichbar.";
+"The server did not answer in time." = "Der Server hat nicht rechtzeitig geantwortet.";
+"The server's status could not be read. Check the settings." = "Der Serverstatus konnte nicht gelesen werden. Prüfe die Einstellungen.";
+"Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "Verbindet sich nur mit dem angegebenen Host, per SSH-Schlüssel, und liest nur. Auf dem Server wird nichts geändert und kein Passwort gespeichert.";
+"User" = "Benutzer";
+"Key path" = "Schlüsselpfad";
+"One per line: Name | URL. Only addresses on the host above are checked." = "Eine pro Zeile: Name | URL. Nur Adressen auf dem obigen Host werden geprüft.";

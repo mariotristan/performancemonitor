@@ -640,3 +640,23 @@
 "%dd %dh" = "%d日 %d時間";
 "%dh %dm" = "%d時間 %d分";
 "%dm" = "%d分";
+
+/* MARK: - Home server tile */
+"Home server settings" = "ホームサーバーの設定";
+"Set the host, user and key in the tile's settings. Nothing is requested until you do." = "タイルの設定でホスト、ユーザー、鍵を指定してください。指定するまで何も要求しません。";
+"Containers" = "コンテナ";
+"%d of %d running" = "%d/%d 件が稼働中";
+"Load %.2f per core" = "負荷 コアあたり %.2f";
+"Up %@" = "稼働 %@";
+"Up" = "稼働中";
+"Down" = "停止";
+"%d ms" = "%d ms";
+"Connect to this host once from Terminal to trust its key." = "このホストの鍵を信頼するため、ターミナルから一度接続してください。";
+"The server refused the key. Check the user and key path in the tile's settings." = "サーバーが鍵を拒否しました。タイルの設定でユーザーと鍵のパスを確認してください。";
+"The server could not be reached." = "サーバーに接続できません。";
+"The server did not answer in time." = "サーバーが時間内に応答しませんでした。";
+"The server's status could not be read. Check the settings." = "サーバーの状態を読み取れませんでした。設定を確認してください。";
+"Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "指定したホストにのみ、SSH鍵で接続し、読み取りだけを行います。サーバー上のものは何も変更せず、パスワードも保存しません。";
+"User" = "ユーザー";
+"Key path" = "鍵のパス";
+"One per line: Name | URL. Only addresses on the host above are checked." = "1行に1件：名前 | URL。上のホストのアドレスのみ確認します。";

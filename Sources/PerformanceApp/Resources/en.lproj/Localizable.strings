@@ -640,3 +640,23 @@
 "%dd %dh" = "%dd %dh";
 "%dh %dm" = "%dh %dm";
 "%dm" = "%dm";
+
+/* MARK: - Home server tile */
+"Home server settings" = "Home server settings";
+"Set the host, user and key in the tile's settings. Nothing is requested until you do." = "Set the host, user and key in the tile's settings. Nothing is requested until you do.";
+"Containers" = "Containers";
+"%d of %d running" = "%d of %d running";
+"Load %.2f per core" = "Load %.2f per core";
+"Up %@" = "Up %@";
+"Up" = "Up";
+"Down" = "Down";
+"%d ms" = "%d ms";
+"Connect to this host once from Terminal to trust its key." = "Connect to this host once from Terminal to trust its key.";
+"The server refused the key. Check the user and key path in the tile's settings." = "The server refused the key. Check the user and key path in the tile's settings.";
+"The server could not be reached." = "The server could not be reached.";
+"The server did not answer in time." = "The server did not answer in time.";
+"The server's status could not be read. Check the settings." = "The server's status could not be read. Check the settings.";
+"Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password.";
+"User" = "User";
+"Key path" = "Key path";
+"One per line: Name | URL. Only addresses on the host above are checked." = "One per line: Name | URL. Only addresses on the host above are checked.";

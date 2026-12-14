@@ -639,3 +639,23 @@
 "%dd %dh" = "%d天 %d小时";
 "%dh %dm" = "%d小时 %d分钟";
 "%dm" = "%d分钟";
+
+/* MARK: - Home server tile */
+"Home server settings" = "家庭服务器设置";
+"Set the host, user and key in the tile's settings. Nothing is requested until you do." = "请在此磁贴的设置中填写主机、用户和密钥。在此之前不会发出任何请求。";
+"Containers" = "容器";
+"%d of %d running" = "%d/%d 个正在运行";
+"Load %.2f per core" = "负载 每核 %.2f";
+"Up %@" = "已运行 %@";
+"Up" = "在线";
+"Down" = "离线";
+"%d ms" = "%d ms";
+"Connect to this host once from Terminal to trust its key." = "请先在“终端”中连接此主机一次，以信任其密钥。";
+"The server refused the key. Check the user and key path in the tile's settings." = "服务器拒绝了该密钥。请检查磁贴设置中的用户和密钥路径。";
+"The server could not be reached." = "无法连接到服务器。";
+"The server did not answer in time." = "服务器未在规定时间内响应。";
+"The server's status could not be read. Check the settings." = "无法读取服务器状态。请检查设置。";
+"Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "仅连接到你设置的主机，使用你的 SSH 密钥，并且只读取。绝不会更改服务器上的任何内容，也不会保存密码。";
+"User" = "用户";
+"Key path" = "密钥路径";
+"One per line: Name | URL. Only addresses on the host above are checked." = "每行一个：名称 | URL。只会检查上方主机的地址。";

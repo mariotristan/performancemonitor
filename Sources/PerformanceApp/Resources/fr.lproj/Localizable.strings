@@ -640,3 +640,23 @@
 "%dd %dh" = "%d j %d h";
 "%dh %dm" = "%d h %d min";
 "%dm" = "%d min";
+
+/* MARK: - Home server tile */
+"Home server settings" = "Réglages du serveur maison";
+"Set the host, user and key in the tile's settings. Nothing is requested until you do." = "Indiquez l'hôte, l'utilisateur et la clé dans les réglages de la tuile. Rien n'est demandé tant que ce n'est pas fait.";
+"Containers" = "Conteneurs";
+"%d of %d running" = "%d sur %d en marche";
+"Load %.2f per core" = "Charge %.2f par cœur";
+"Up %@" = "Actif depuis %@";
+"Up" = "Actif";
+"Down" = "Hors service";
+"%d ms" = "%d ms";
+"Connect to this host once from Terminal to trust its key." = "Connectez-vous une fois à cet hôte depuis Terminal pour faire confiance à sa clé.";
+"The server refused the key. Check the user and key path in the tile's settings." = "Le serveur a refusé la clé. Vérifiez l'utilisateur et le chemin de la clé dans les réglages de la tuile.";
+"The server could not be reached." = "Le serveur est injoignable.";
+"The server did not answer in time." = "Le serveur n'a pas répondu à temps.";
+"The server's status could not be read. Check the settings." = "L'état du serveur n'a pas pu être lu. Vérifiez les réglages.";
+"Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "Se connecte uniquement à l'hôte indiqué, avec votre clé SSH, et ne fait que lire. Rien n'est modifié sur le serveur et aucun mot de passe n'est enregistré.";
+"User" = "Utilisateur";
+"Key path" = "Chemin de la clé";
+"One per line: Name | URL. Only addresses on the host above are checked." = "Une par ligne : Nom | URL. Seules les adresses de l'hôte ci-dessus sont vérifiées.";
