@@ -1489,6 +1489,79 @@ struct CloudAccountsTile: View {
     }
 }
 
+// MARK: - VPN
+
+/// Whether a VPN tunnel is up, and which known VPN clients (GlobalProtect,
+/// Netskope) are installed and running. Local only: the app list and the Mac's
+/// own network interfaces. Nothing is read from the clients and nothing is sent.
+struct VPNTile: View {
+    @ObservedObject var monitor: VPNMonitor
+    @ObservedObject var engine: MetricsEngine
+    let height: CGFloat
+    @Environment(\.dashScale) private var s
+
+    var body: some View {
+        DashTile(panel: nil, color: DS.Accent.networkUp, title: String(localized: "VPN"),
+                 icon: "lock.shield", height: height) {
+            content
+        }
+        .task { await monitor.poll() }
+    }
+
+    private var status: VPNStatus {
+        VPNSummary.make(installed: monitor.installed, running: monitor.running,
+                        tunnels: VPNSummary.tunnels(from: engine.localInterfaces))
+    }
+
+    private var content: some View {
+        let status = status
+        return ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 6 * s) {
+                HStack(spacing: 8 * s) {
+                    Circle().fill(status.hasTunnel ? DS.Severity.good : DS.Ink.tertiary)
+                        .frame(width: 10 * s, height: 10 * s).accessibilityHidden(true)
+                    Text(status.hasTunnel ? String(localized: "Tunnel up") : String(localized: "No VPN tunnel"))
+                        .font(.system(size: 18 * s, weight: .semibold, design: .rounded))
+                        .foregroundStyle(DS.Ink.primary)
+                    Spacer()
+                }
+                .accessibilityElement(children: .combine)
+                ForEach(status.tunnels) { t in
+                    line(name: t.name, value: t.address, color: DS.Ink.secondary,
+                         label: String(localized: "VPN") + ", " + t.name + ", " + t.address)
+                }
+                if status.clients.isEmpty {
+                    Text(String(localized: "No known VPN client is installed."))
+                        .font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                        .foregroundStyle(DS.Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    ForEach(status.clients) { row in
+                        let text = row.isRunning ? String(localized: "Running") : String(localized: "Not running")
+                        line(name: row.client.name, value: text,
+                             color: row.isRunning ? DS.Severity.good : DS.Ink.tertiary,
+                             label: row.client.name + ", " + text)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func line(name: String, value: String, color: Color, label: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
+            Text(name).font(.system(size: 13 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(DS.Ink.primary).lineLimit(1)
+            Spacer(minLength: 4 * s)
+            Text(value).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(color).lineLimit(1).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(label)
+    }
+}
+
 // MARK: - Home server
 
 /// How a home server is doing, read over SSH and plain HTTP from the host the

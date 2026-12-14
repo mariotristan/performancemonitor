@@ -579,6 +579,9 @@
 "Run again" = "Ejecutar de nuevo";
 "Run test" = "Ejecutar prueba";
 "Running" = "En ejecución";
+"Tunnel up" = "Túnel activo";
+"No VPN tunnel" = "Sin túnel VPN";
+"No known VPN client is installed." = "No hay ningún cliente VPN conocido instalado.";
 "Save" = "Guardar";
 "Services" = "Servicios";
 "Show" = "Mostrar";

@@ -579,6 +579,9 @@
 "Run again" = "Run again";
 "Run test" = "Run test";
 "Running" = "Running";
+"Tunnel up" = "Tunnel up";
+"No VPN tunnel" = "No VPN tunnel";
+"No known VPN client is installed." = "No known VPN client is installed.";
 "Save" = "Save";
 "Services" = "Services";
 "Show" = "Show";
