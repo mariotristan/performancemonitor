@@ -277,6 +277,7 @@ final class SettingsStore: ObservableObject {
         static let hiddenPanels             = "hiddenPanels"
         static let dashboardTileOrder       = "dashboard.tileOrder"
         static let hiddenDashboardTiles     = "dashboard.hiddenTiles"
+        static let knownDashboardTiles      = "dashboard.knownTiles"
         static let pingServer               = "pingServer"
     }
 
@@ -349,9 +350,12 @@ final class SettingsStore: ObservableObject {
         if let raw = ud.stringArray(forKey: Pref.dashboardTileOrder) {
             dashboardTileOrder = DashboardTileLayout.order(fromStored: raw)
         }
-        if let raw = ud.stringArray(forKey: Pref.hiddenDashboardTiles) {
-            hiddenDashboardTiles = DashboardTileLayout.hidden(fromStored: raw)
-        }
+        // Off-by-default tiles start hidden until the app has recorded them as known.
+        hiddenDashboardTiles = DashboardTileLayout.hidden(
+            storedHidden: ud.stringArray(forKey: Pref.hiddenDashboardTiles),
+            knownTiles: ud.stringArray(forKey: Pref.knownDashboardTiles))
+        ud.set(DashboardTile.allCases.map(\.rawValue), forKey: Pref.knownDashboardTiles)
+        ud.set(hiddenDashboardTiles.map(\.rawValue), forKey: Pref.hiddenDashboardTiles)
         if let raw = ud.string(forKey: "menuBarCopilotMode"), let mode = CopilotMenuBarMode(rawValue: raw) {
             copilotMenuBarMode = mode
         }

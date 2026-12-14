@@ -630,6 +630,7 @@
 
 /* MARK: - Cloud tile */
 "Cloud" = "Cloud";
+"Home server" = "Heimserver";
 "Not configured: %@" = "Nicht eingerichtet: %@";
 "%d of %d active" = "%d von %d aktiv";
 "%@ left" = "noch %@";

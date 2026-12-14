@@ -49,6 +49,7 @@ struct DashboardView: View {
         case .ollama:    OllamaTile(monitor: engine.ollama, height: height)
         case .docker:    DockerTile(monitor: engine.docker, height: height)
         case .cloud:     CloudAccountsTile(monitor: engine.cloud, height: height)
+        case .homeServer: EmptyView()
         }
     }
 

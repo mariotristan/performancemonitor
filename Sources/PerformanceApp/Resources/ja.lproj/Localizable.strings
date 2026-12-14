@@ -630,6 +630,7 @@
 
 /* MARK: - Cloud tile */
 "Cloud" = "クラウド";
+"Home server" = "ホームサーバー";
 "Not configured: %@" = "未設定: %@";
 "%d of %d active" = "%d/%d が有効";
 "%@ left" = "残り %@";

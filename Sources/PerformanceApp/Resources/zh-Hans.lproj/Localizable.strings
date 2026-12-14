@@ -629,6 +629,7 @@
 
 /* MARK: - Cloud tile */
 "Cloud" = "云";
+"Home server" = "家庭服务器";
 "Not configured: %@" = "未配置：%@";
 "%d of %d active" = "%d/%d 个有效";
 "%@ left" = "剩余 %@";
