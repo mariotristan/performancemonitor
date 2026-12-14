@@ -1493,3 +1493,273 @@ struct CloudAccountsTile: View {
         }
     }
 }
+
+// MARK: - Home server
+
+/// How a home server is doing, read over SSH and plain HTTP from the host the
+/// user sets. Off by default; nothing runs until host and user are valid.
+struct HomeServerTile: View {
+    @ObservedObject var monitor: HomeServerMonitor
+    let height: CGFloat
+    @Environment(\.dashScale) private var s
+    @State private var showingSettings = false
+
+    /// Space taken by everything except the service and container rows, in base
+    /// points: the tile's chrome and header, the host line, four metric rows and
+    /// the spacing between them. `visibleRows` is given what is left.
+    private static let chromeCost = 110.0
+    private static let readingCost = 110.0
+    private static let failureLineCost = 34.0
+
+    var body: some View {
+        DashTile(panel: nil, color: DS.Accent.disk, title: String(localized: "Home server"),
+                 icon: "server.rack", height: height, trailing: {
+            Button { showingSettings = true } label: {
+                Image(systemName: "gearshape").font(.system(size: 12 * s, weight: .semibold))
+                    .foregroundStyle(DS.Ink.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Home server settings"))
+            .popover(isPresented: $showingSettings, arrowEdge: .bottom) { HomeServerSettings(monitor: monitor) }
+        }) {
+            content
+        }
+        .task { await monitor.poll() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch monitor.state {
+        case .notConfigured:
+            note(String(localized: "Set the host, user and key in the tile's settings. Nothing is requested until you do."))
+            Spacer(minLength: 0)
+        case .checking:
+            note(String(localized: "Checking…"))
+            Spacer(minLength: 0)
+        case .failed(let failure):
+            failureLine(failure)
+            Spacer(minLength: 0)
+        case .loaded(let snapshot):
+            loaded(snapshot)
+        }
+    }
+
+    private func loaded(_ snapshot: HomeServerMonitor.Snapshot) -> some View {
+        let reading = snapshot.reading
+        let containers = reading.map { HomeServerRules.orderedContainers($0.containers) } ?? []
+        var fixed = Self.chromeCost
+        if reading != nil { fixed += Self.readingCost }
+        if snapshot.failure != nil { fixed += Self.failureLineCost }
+        let shown = HomeServerRules.visibleRows(available: Double(height / s) - fixed,
+                                                serviceCount: snapshot.services.count,
+                                                containerCount: containers.count)
+        let hidden = (snapshot.services.count - shown.services) + (containers.count - shown.containers)
+        return VStack(alignment: .leading, spacing: 6 * s) {
+            if let reading { overview(reading) }
+            if shown.services > 0 {
+                sectionHeader(String(localized: "Services"), trailing: nil)
+                ForEach(snapshot.services.prefix(shown.services)) { serviceRow($0) }
+            }
+            if shown.containers > 0, let reading {
+                let running = reading.containers.filter { $0.state == .running }.count
+                sectionHeader(String(localized: "Containers"),
+                              trailing: String(format: String(localized: "%d of %d running"), running, reading.containers.count))
+                ForEach(containers.prefix(shown.containers)) { containerRow($0) }
+            }
+            if hidden > 0 {
+                Text(String(format: String(localized: "+%d more"), hidden))
+                    .font(.system(size: 11 * s, weight: .medium, design: .rounded))
+                    .foregroundStyle(DS.Ink.tertiary)
+            }
+            Spacer(minLength: 0)
+            if let failure = snapshot.failure { failureLine(failure) }
+        }
+    }
+
+    private func overview(_ r: HomeServerReading) -> some View {
+        VStack(alignment: .leading, spacing: 4 * s) {
+            HStack {
+                Text(r.hostname).font(.system(size: 14 * s, weight: .semibold, design: .rounded))
+                    .foregroundStyle(DS.Ink.primary).lineLimit(1)
+                Spacer(minLength: 4)
+                Text(String(format: String(localized: "Up %@"), Self.uptimeText(r.uptimeSeconds)))
+                    .font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                    .foregroundStyle(DS.Ink.secondary).monospacedDigit()
+            }
+            .accessibilityElement(children: .combine)
+            metric(String(localized: "CPU"), fraction: r.loadPerCore / 2,
+                   text: String(format: String(localized: "Load %.2f per core"), r.loadPerCore),
+                   severity: HomeServerRules.severity(loadPerCore: r.loadPerCore))
+            metric(String(localized: "Memory"), fraction: r.memoryUsedFraction,
+                   text: String(format: "%.0f%%", r.memoryUsedFraction * 100),
+                   severity: HomeServerRules.severity(memoryUsedFraction: r.memoryUsedFraction))
+            metric(String(localized: "Disk"), fraction: r.diskUsedFraction,
+                   text: String(format: "%.0f%%", r.diskUsedFraction * 100),
+                   severity: HomeServerRules.severity(diskUsedFraction: r.diskUsedFraction))
+            if let t = r.temperatureC {
+                metric(String(localized: "Temperature"), fraction: t / 100,
+                       text: String(format: "%.0f °C", t),
+                       severity: HomeServerRules.severity(temperatureC: t))
+            } else {
+                metric(String(localized: "Temperature"), fraction: 0, text: "—", severity: nil)
+            }
+        }
+    }
+
+    private func metric(_ label: String, fraction: Double, text: String, severity: HomeServerSeverity?) -> some View {
+        let color = severity.map(Self.color) ?? DS.Ink.tertiary
+        return HStack(spacing: 8 * s) {
+            Text(label).font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                .foregroundStyle(DS.Ink.secondary).frame(width: 78 * s, alignment: .leading).lineLimit(1)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(DS.Ink.tertiary.opacity(0.2))
+                    Capsule().fill(color).frame(width: g.size.width * CGFloat(min(max(fraction, 0), 1)))
+                }
+            }
+            .frame(height: 5 * s)
+            .accessibilityHidden(true)
+            Text(text).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(color == DS.Ink.tertiary ? DS.Ink.primary : color)
+                .lineLimit(1).monospacedDigit().frame(minWidth: 70 * s, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(label + ", " + text)
+    }
+
+    private func sectionHeader(_ title: String, trailing: String?) -> some View {
+        HStack {
+            Text(title).font(.system(size: 14 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(DS.Ink.primary)
+            Spacer()
+            if let trailing {
+                Text(trailing).font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                    .foregroundStyle(DS.Ink.secondary).monospacedDigit()
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func serviceRow(_ r: HomeServerMonitor.ServiceResult) -> some View {
+        let text: String
+        let color: Color
+        switch r.check {
+        case .up(let ms, let version):
+            var parts = [String(localized: "Up"), String(format: String(localized: "%d ms"), ms)]
+            if let version, !version.isEmpty { parts.append(version) }
+            text = parts.joined(separator: " · ")
+            color = DS.Severity.good
+        case .down:
+            text = String(localized: "Down")
+            color = DS.Severity.critical
+        }
+        return rowLine(name: r.service.name, text: text, color: color,
+                       label: String(localized: "Services") + ", " + r.service.name + ", " + text)
+    }
+
+    private func containerRow(_ c: HomeServerContainer) -> some View {
+        let problem = c.state != .running || c.health == .unhealthy
+        let color = problem ? DS.Severity.elevated : DS.Ink.secondary
+        return rowLine(name: c.name, text: c.status, color: color,
+                       label: String(localized: "Containers") + ", " + c.name + ", " + c.status)
+    }
+
+    private func rowLine(name: String, text: String, color: Color, label: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
+            Text(name).font(.system(size: 13 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(DS.Ink.primary).lineLimit(1)
+            Spacer(minLength: 4 * s)
+            Text(text).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(color).lineLimit(1).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(label)
+    }
+
+    private func failureLine(_ failure: SSHRunner.Failure) -> some View {
+        let text: String
+        switch failure {
+        case .hostKeyUnknown: text = String(localized: "Connect to this host once from Terminal to trust its key.")
+        case .authFailed: text = String(localized: "The server refused the key. Check the user and key path in the tile's settings.")
+        case .unreachable: text = String(localized: "The server could not be reached.")
+        case .timedOut: text = String(localized: "The server did not answer in time.")
+        case .other: text = String(localized: "The server's status could not be read. Check the settings.")
+        }
+        return HStack(alignment: .firstTextBaseline, spacing: 6 * s) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(DS.Severity.elevated)
+                .font(.system(size: 12 * s)).accessibilityHidden(true)
+            Text(text).font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                .foregroundStyle(DS.Ink.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12 * s, weight: .medium, design: .rounded))
+            .foregroundStyle(DS.Ink.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private static func color(_ severity: HomeServerSeverity) -> Color {
+        switch severity {
+        case .good: DS.Severity.good
+        case .elevated: DS.Severity.elevated
+        case .critical: DS.Severity.critical
+        }
+    }
+
+    private static func uptimeText(_ seconds: Int) -> String {
+        let minutes = max(seconds, 0) / 60, hours = minutes / 60, days = hours / 24
+        if days > 0 { return String(format: String(localized: "%dd %dh"), days, hours % 24) }
+        if hours > 0 { return String(format: String(localized: "%dh %dm"), hours, minutes % 60) }
+        return String(format: String(localized: "%dm"), max(1, minutes))
+    }
+}
+
+private struct HomeServerSettings: View {
+    @ObservedObject var monitor: HomeServerMonitor
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "Home server")).font(.headline)
+            Text(String(localized: "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
+                GridRow {
+                    Text(String(localized: "Host"))
+                    TextField("192.168.1.10", text: $monitor.host).textFieldStyle(.roundedBorder).frame(width: 240)
+                }
+                GridRow {
+                    Text(String(localized: "User"))
+                    TextField("alex", text: $monitor.user).textFieldStyle(.roundedBorder).frame(width: 240)
+                }
+                GridRow {
+                    Text(String(localized: "Key path"))
+                    TextField("~/.ssh/id_ed25519", text: $monitor.keyPath).textFieldStyle(.roundedBorder).frame(width: 240)
+                }
+                GridRow(alignment: .top) {
+                    Text(String(localized: "Services"))
+                    VStack(alignment: .leading, spacing: 4) {
+                        TextEditor(text: $monitor.servicesText)
+                            .font(.system(size: 11, design: .monospaced))
+                            .frame(width: 240, height: 70)
+                            .overlay(RoundedRectangle(cornerRadius: 4).stroke(.quaternary))
+                            .overlay(alignment: .topLeading) {
+                                if monitor.servicesText.isEmpty {
+                                    Text("Plex | http://192.168.1.10:32400/identity")
+                                        .font(.system(size: 11, design: .monospaced))
+                                        .foregroundStyle(.tertiary).padding(6).allowsHitTesting(false)
+                                }
+                            }
+                        Text(String(localized: "One per line: Name | URL. Only addresses on the host above are checked."))
+                            .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 380)
+        .onDisappear { Task { await monitor.refresh() } }
+    }
+}
