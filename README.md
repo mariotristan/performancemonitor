@@ -69,7 +69,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 - Connection type indicator: WiFi and/or Ethernet icon; primary connection is green, secondary is white
 - Local IP address (tap to copy)
 - Public IP address (tap to copy)
-- Wi-Fi SSID and signal strength in dBm with visual bar indicator
+- Wi-Fi network name (SSID, once you allow Location Services from the **Show Wi-Fi name** button) and signal strength in dBm with visual bar indicator
 - Listening ports and open connections per app, read-only (same coverage as `lsof` without `sudo`)
 - Historical speed chart
 

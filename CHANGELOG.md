@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: A speed test, cloud status, AI usage and Ollama
+## Unreleased: Eleven new dashboard tiles, a full screen button and the Wi-Fi name
 
 **Added**
 - **A Speed Test tile on the dashboard.** It does nothing until you click **Run test**. It then measures download, upload, idle latency and responsiveness using macOS's own `networkQuality` tool (about 20 seconds, using Apple's test servers), shows the result with the time it was taken, and keeps the last 30 results, on this Mac only, so you can see a trend. The tile charts download speed over those runs, lists the last three on a taller tile, and a trash button clears them. A test still only runs when you click it. While it runs, a dial follows your live download speed with the upload beside it and a progress bar underneath; **Cancel** stops it. It is on the dashboard only, not in the overview.

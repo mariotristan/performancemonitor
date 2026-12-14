@@ -69,9 +69,9 @@
       <div class="card"><h3>Seven languages</h3><p>English, Dutch, French, German, Spanish, Japanese and Simplified Chinese.</p></div>
     </div>
     <div class="facts">
-      <div><b>12</b><span>tiles on one dashboard</span></div>
+      <div><b>15</b><span>tiles on one dashboard</span></div>
       <div><b>11</b><span>developer themes</span></div>
-      <div><b>419</b><span>automated tests</span></div>
+      <div><b>585</b><span>automated tests</span></div>
       <div><b>MIT</b><span>license</span></div>
     </div>
   </div>
@@ -83,13 +83,17 @@
     <h2>Built for a <em style="font-style:normal;color:var(--link)">second monitor.</em></h2>
     <p class="intro">Open it from the grid button in the overview. It is a normal window, so it goes full screen in its own Space, remembers its size and display, and can float above other windows. Columns follow the width, and type and charts scale up to 4K so it reads from across the desk.</p>
     <figure><img class="shot" src="assets/dashboard.png" width="1800" height="1058" alt="The dashboard with all eight metric tiles"><figcaption>Click any tile to open that metric's detail window.</figcaption></figure>
-    <h3 style="margin:36px 0 6px">Four more tiles, for the things you keep an eye on</h3>
-    <p class="intro" style="margin-bottom:24px">These are on <code>main</code> now and ship in the next release. None of them does anything until the dashboard is open, and the speed test waits for you to click.</p>
+    <h3 style="margin:36px 0 6px">Seven more tiles, for the things you keep an eye on</h3>
+    <p class="intro" style="margin-bottom:24px">These are on <code>main</code> now and ship in the next release. None of them does anything until the dashboard is open, and the speed test waits for you to click. On top of those, up to four optional Home server tiles watch your own machines; they are off until you turn one on.</p>
     <div class="cards">
       <div class="card"><h3>Speed Test</h3><p>Idle until you click <b>Run test</b>. A live dial follows your download speed, then you get download, upload, latency and responsiveness, using macOS's own <code>networkQuality</code>.</p></div>
       <div class="card"><h3>Services</h3><p>Is GitHub, Azure, AWS or Google Cloud reporting an outage right now? Read from each provider's own public status feed, every five minutes.</p></div>
       <div class="card"><h3>AI Usage</h3><p>Your GitHub Copilot credits, used and left, with the reset date, plus Claude Code's token use from its local logs and a spending limit you keep up to date.</p></div>
       <div class="card"><h3>Ollama</h3><p>Whether your local Ollama server is up, and which models it has loaded right now: size, quantization, GPU share and when each unloads.</p></div>
+      <div class="card"><h3>Docker</h3><p>Whether a Docker engine (Docker Desktop, Colima or OrbStack) is running and which containers are busiest, read over its own local socket with read-only requests.</p></div>
+      <div class="card"><h3>Cloud</h3><p>Which AWS, Azure and Google Cloud CLI profiles are logged in and how long each session has left, read from the CLIs' local files. It never runs them and makes no network request.</p></div>
+      <div class="card"><h3>VPN</h3><p>Whether a VPN tunnel is up and its address, and whether GlobalProtect and Netskope are running. It reads only the running apps and your own network interfaces.</p></div>
+      <div class="card"><h3>Home server <small>(optional, off by default)</small></h3><p>Load, memory, disk and temperature of a machine you own, plus its services and Docker containers, over a key-based SSH read and plain HTTP checks to that one host. Nothing is requested until you turn it on and set a host.</p></div>
     </div>
   </div>
 </section>
