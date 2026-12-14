@@ -9,3 +9,5 @@
 */
 
 "NSBluetoothAlwaysUsageDescription" = "Performance Monitorは、ペアリング済みのBluetoothデバイスとその接続状態を一覧表示します。";
+
+"NSLocalNetworkUsageDescription" = "Performance Monitorは、「ホームサーバー」タイルで設定したローカルネットワーク上のサーバーを確認できます。";

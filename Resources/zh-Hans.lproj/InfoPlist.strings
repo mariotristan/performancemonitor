@@ -8,3 +8,5 @@
 */
 
 "NSBluetoothAlwaysUsageDescription" = "Performance Monitor 会列出你已配对的蓝牙设备及其连接状态。";
+
+"NSLocalNetworkUsageDescription" = "Performance Monitor 可以检查你在“家庭服务器”卡片中设置的本地网络上的服务器。";

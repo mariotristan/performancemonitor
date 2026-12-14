@@ -121,6 +121,13 @@ assemble_variant() {
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>Performance Monitor lists your paired Bluetooth devices and their connection status.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Performance Monitor can check a server on your local network that you set up in the Home server tile.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
 </dict>
 </plist>
 PLIST

@@ -9,3 +9,5 @@
 */
 
 "NSBluetoothAlwaysUsageDescription" = "Performance Monitor zeigt deine gekoppelten Bluetooth-Geräte und deren Verbindungsstatus an.";
+
+"NSLocalNetworkUsageDescription" = "Performance Monitor kann einen Server in deinem lokalen Netzwerk prüfen, den du in der Kachel „Heimserver“ einrichtest.";
