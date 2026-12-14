@@ -27,14 +27,21 @@ final class HomeServerMonitor: ObservableObject {
     }
 
     @Published private(set) var state: State = .checking
-    @Published var host: String { didSet { defaults.set(host, forKey: Keys.host) } }
-    @Published var user: String { didSet { defaults.set(user, forKey: Keys.user) } }
-    @Published var keyPath: String { didSet { defaults.set(keyPath, forKey: Keys.keyPath) } }
-    @Published var servicesText: String { didSet { defaults.set(servicesText, forKey: Keys.services) } }
+    @Published var host: String { didSet { defaults.set(host, forKey: keys.host) } }
+    @Published var user: String { didSet { defaults.set(user, forKey: keys.user) } }
+    @Published var keyPath: String { didSet { defaults.set(keyPath, forKey: keys.keyPath) } }
+    @Published var servicesText: String { didSet { defaults.set(servicesText, forKey: keys.services) } }
 
-    private enum Keys {
-        static let host = "homeServer.host", user = "homeServer.user"
-        static let keyPath = "homeServer.keyPath", services = "homeServer.services"
+    let slot: Int
+    private let keys: Keys
+
+    private struct Keys {
+        let host: String, user: String, keyPath: String, services: String
+        init(slot: Int) {
+            let p = HomeServerSlot.keyPrefix(slot: slot)
+            host = p + ".host"; user = p + ".user"
+            keyPath = p + ".keyPath"; services = p + ".services"
+        }
     }
     static let defaultKeyPath = "~/.ssh/id_ed25519"
     private let defaults = UserDefaults.standard
@@ -53,12 +60,16 @@ final class HomeServerMonitor: ObservableObject {
         return URLSession(configuration: c)
     }()
 
-    init() {
+    init(slot: Int) {
+        let slot = min(max(slot, 1), HomeServerSlot.count)
+        self.slot = slot
+        let keys = Keys(slot: slot)
+        self.keys = keys
         let d = UserDefaults.standard
-        host = d.string(forKey: Keys.host) ?? ""
-        user = d.string(forKey: Keys.user) ?? ""
-        keyPath = d.string(forKey: Keys.keyPath) ?? Self.defaultKeyPath
-        servicesText = d.string(forKey: Keys.services) ?? ""
+        host = d.string(forKey: keys.host) ?? ""
+        user = d.string(forKey: keys.user) ?? ""
+        keyPath = d.string(forKey: keys.keyPath) ?? Self.defaultKeyPath
+        servicesText = d.string(forKey: keys.services) ?? ""
     }
 
     private var isConfigured: Bool {

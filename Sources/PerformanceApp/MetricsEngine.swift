@@ -203,7 +203,7 @@ final class MetricsEngine: ObservableObject {
     let ollama = OllamaMonitor()
     let docker = DockerMonitor()
     let cloud = CloudAccountsMonitor()
-    let homeServer = HomeServerMonitor()
+    let homeServers: [HomeServerMonitor] = (1...HomeServerSlot.count).map { HomeServerMonitor(slot: $0) }
     /// Notifications for the three tiles above; created once preferences are
     /// loaded. See ServiceAlertCoordinator.
     private var serviceAlerts: ServiceAlertCoordinator?

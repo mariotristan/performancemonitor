@@ -631,6 +631,9 @@
 /* MARK: - Cloud tile */
 "Cloud" = "Cloud";
 "Home server" = "Thuisserver";
+"Home server 2" = "Thuisserver 2";
+"Home server 3" = "Thuisserver 3";
+"Home server 4" = "Thuisserver 4";
 "Not configured: %@" = "Niet ingesteld: %@";
 "%d of %d active" = "%d van %d actief";
 "%@ left" = "nog %@";

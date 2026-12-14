@@ -2,34 +2,36 @@ import Testing
 @testable import PerformanceAppCore
 
 @Suite struct DashboardTileLayoutTests {
+    private let homeTiles: [DashboardTile] = [.homeServer, .homeServer2, .homeServer3, .homeServer4]
+
     @Test func defaultOrderIsTheCurrentOne() {
-        #expect(DashboardTile.allCases == [.speedTest, .services, .aiUsage, .ollama, .docker, .cloud, .homeServer])
+        #expect(DashboardTile.allCases == [.speedTest, .services, .aiUsage, .ollama, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4])
         #expect(DashboardTileLayout.order(fromStored: []) == DashboardTile.allCases)
     }
 
     @Test func storedOrderIsRespected() {
-        let order = DashboardTileLayout.order(fromStored: ["ollama", "speedTest", "aiUsage", "services", "docker", "cloud", "homeServer"])
-        #expect(order == [.ollama, .speedTest, .aiUsage, .services, .docker, .cloud, .homeServer])
+        let order = DashboardTileLayout.order(fromStored: ["ollama", "speedTest", "aiUsage", "services", "docker", "cloud", "homeServer", "homeServer2", "homeServer3", "homeServer4"])
+        #expect(order == [.ollama, .speedTest, .aiUsage, .services, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func unknownStoredIdsAreIgnored() {
         let order = DashboardTileLayout.order(fromStored: ["bogus", "aiUsage", "cpu"])
-        #expect(order == [.aiUsage, .speedTest, .services, .ollama, .docker, .cloud, .homeServer])
+        #expect(order == [.aiUsage, .speedTest, .services, .ollama, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func aTileMissingFromTheStoredOrderIsAppended() {
         let order = DashboardTileLayout.order(fromStored: ["services", "speedTest"])
-        #expect(order == [.services, .speedTest, .aiUsage, .ollama, .docker, .cloud, .homeServer])
+        #expect(order == [.services, .speedTest, .aiUsage, .ollama, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func duplicatesInTheStoredOrderCountOnce() {
         let order = DashboardTileLayout.order(fromStored: ["ollama", "ollama", "services"])
-        #expect(order == [.ollama, .services, .speedTest, .aiUsage, .docker, .cloud, .homeServer])
+        #expect(order == [.ollama, .services, .speedTest, .aiUsage, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func hiddenTilesAreRemoved() {
         let v = DashboardTileLayout.visible(order: DashboardTile.allCases, hidden: [.ollama, .services])
-        #expect(v == [.speedTest, .aiUsage, .docker, .cloud, .homeServer])
+        #expect(v == [.speedTest, .aiUsage, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func visibleKeepsTheGivenOrder() {
@@ -50,12 +52,12 @@ import Testing
     }
 
     @Test func offByDefaultTileStartsHiddenWithNoPrefs() {
-        #expect(DashboardTileLayout.hidden(storedHidden: nil, knownTiles: nil) == [.homeServer])
+        #expect(DashboardTileLayout.hidden(storedHidden: nil, knownTiles: nil) == Set(homeTiles))
     }
 
     @Test func offByDefaultTileStartsHiddenForOldPrefs() {
         let h = DashboardTileLayout.hidden(storedHidden: ["docker"], knownTiles: nil)
-        #expect(h == [.docker, .homeServer])
+        #expect(h == Set([.docker] + homeTiles))
     }
 
     @Test func aShownTileStaysShownOnceKnown() {
@@ -64,7 +66,23 @@ import Testing
         #expect(DashboardTileLayout.hidden(storedHidden: ["ollama"], knownTiles: known) == [.ollama])
     }
 
-    @Test func onlyHomeServerIsOffByDefault() {
-        #expect(DashboardTile.allCases.filter(\.isOffByDefault) == [.homeServer])
+    @Test func onlyHomeServerSlotsAreOffByDefault() {
+        #expect(DashboardTile.allCases.filter(\.isOffByDefault) == homeTiles)
+    }
+
+    @Test func allHomeServerSlotsAreOffByDefault() {
+        #expect(homeTiles.allSatisfy { $0.isOffByDefault })
+    }
+
+    @Test func upgradeHidesTheNewSlots() {
+        let old = ["speedTest", "services", "aiUsage", "ollama", "docker", "cloud", "homeServer"]
+        let h = DashboardTileLayout.hidden(storedHidden: ["docker"], knownTiles: old)
+        #expect(h == [.docker, .homeServer2, .homeServer3, .homeServer4])
+        #expect(!h.contains(.homeServer))
+    }
+
+    @Test func aShownSlotStaysShown() {
+        let known = DashboardTile.allCases.map(\.rawValue)
+        #expect(DashboardTileLayout.hidden(storedHidden: [], knownTiles: known).isEmpty)
     }
 }

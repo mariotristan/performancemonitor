@@ -4,12 +4,23 @@ import Foundation
 /// are kept out of `MetricsEngine.Panel` and with it the popover and detail
 /// windows. Declaration order is the default order.
 public enum DashboardTile: String, CaseIterable, Codable, Sendable, Identifiable {
-    case speedTest, services, aiUsage, ollama, docker, cloud, homeServer
+    case speedTest, services, aiUsage, ollama, docker, cloud, homeServer, homeServer2, homeServer3, homeServer4
     public var id: String { rawValue }
 
     /// Tiles that start hidden: they reach out to a machine the user names, so
     /// they only run once the user turns them on.
-    public var isOffByDefault: Bool { self == .homeServer }
+    public var isOffByDefault: Bool { homeServerSlot != nil }
+
+    /// 1...4 for the home server tiles, nil for every other tile.
+    public var homeServerSlot: Int? {
+        switch self {
+        case .homeServer: 1
+        case .homeServer2: 2
+        case .homeServer3: 3
+        case .homeServer4: 4
+        default: nil
+        }
+    }
 }
 
 /// Which of those tiles show, and in what order. Mirrors how the panel list is
