@@ -145,4 +145,23 @@ struct HomeServerRulesTests {
             }
         }
     }
+
+    @Test func sshArgumentsAreExactAndHardened() {
+        let a = HomeServerRules.sshArguments(user: "alex", host: "192.168.1.10", keyPath: "/k/id", script: "echo hi")
+        #expect(Array(a.suffix(2)) == ["alex@192.168.1.10", "echo hi"])
+        #expect(a.starts(with: ["-i", "/k/id"]))
+        #expect(a.contains("-T"))
+        let options = zip(a, a.dropFirst()).filter { $0.0 == "-o" }.map(\.1)
+        for o in ["BatchMode=yes", "ConnectTimeout=5", "StrictHostKeyChecking=yes", "IdentitiesOnly=yes",
+                  "ForwardAgent=no", "ForwardX11=no", "ClearAllForwardings=yes", "PermitLocalCommand=no",
+                  "RemoteCommand=none", "ControlMaster=no", "ControlPath=none", "UpdateHostKeys=no"] {
+            #expect(options.contains(o), "missing \(o)")
+        }
+        #expect(!a.contains { $0.contains("accept-new") })
+        #expect(!a.contains("-F"))
+    }
+
+    @Test func visibleRowsIgnoresNaN() {
+        #expect(HomeServerRules.visibleRows(available: .nan, serviceCount: 3, containerCount: 3) == (0, 0))
+    }
 }

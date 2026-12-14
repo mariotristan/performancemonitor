@@ -24,15 +24,7 @@ enum SSHRunner {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/ssh")
-        process.arguments = [
-            "-i", expanded,
-            "-o", "BatchMode=yes",
-            "-o", "ConnectTimeout=5",
-            "-o", "StrictHostKeyChecking=yes",
-            "-o", "IdentitiesOnly=yes",
-            "-T", "\(user)@\(host)",
-            script,
-        ]
+        process.arguments = HomeServerRules.sshArguments(user: user, host: host, keyPath: expanded, script: script)
         let out = Pipe(), err = Pipe()
         process.standardOutput = out
         process.standardError = err

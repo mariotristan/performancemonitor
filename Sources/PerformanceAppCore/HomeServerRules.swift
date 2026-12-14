@@ -96,7 +96,21 @@ public enum HomeServerRules {
     public static func severity(diskUsedFraction: Double) -> HomeServerSeverity { level(diskUsedFraction, 0.85, 0.95) }
     public static func severity(temperatureC: Double) -> HomeServerSeverity { level(temperatureC, 75, 90) }
 
+    /// The exact `ssh` argument list. Options given here override `~/.ssh/config`;
+    /// the extra ones switch off everything in a config that could forward, run
+    /// commands, share connections or write known_hosts. `user@host` and the script come last.
+    public static func sshArguments(user: String, host: String, keyPath: String, script: String) -> [String] {
+        var a = ["-i", keyPath]
+        for o in ["BatchMode=yes", "ConnectTimeout=5", "StrictHostKeyChecking=yes", "IdentitiesOnly=yes",
+                  "ForwardAgent=no", "ForwardX11=no", "ClearAllForwardings=yes", "PermitLocalCommand=no",
+                  "RemoteCommand=none", "ControlMaster=no", "ControlPath=none", "UpdateHostKeys=no"] {
+            a += ["-o", o]
+        }
+        return a + ["-T", "\(user)@\(host)", script]
+    }
+
     public static func visibleRows(available: Double, serviceCount: Int, containerCount: Int) -> (services: Int, containers: Int) {
+        guard available.isFinite else { return (0, 0) }
         let s = max(serviceCount, 0), c = max(containerCount, 0)
         let all = (s > 0 ? headerCost : 0) + (c > 0 ? headerCost : 0) + Double(s + c) * rowCost
         if all <= available { return (s, c) }
