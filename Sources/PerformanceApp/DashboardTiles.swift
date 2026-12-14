@@ -1609,7 +1609,117 @@ struct VPNTile: View {
     }
 }
 
+// MARK: - GitHub
+
+/// The GitHub accounts the GitHub CLI is signed in to, and which one is active,
+/// from `gh auth status`. Read-only: it never switches account or reads a token.
+struct GitHubTile: View {
+    @ObservedObject var monitor: GitHubMonitor
+    let height: CGFloat
+    @Environment(\.dashScale) private var s
+
+    var body: some View {
+        DashTile(panel: nil, color: DS.Accent.cpu, title: "GitHub",
+                 icon: "person.2.badge.key", height: height, trailing: {
+            Button { Task { await monitor.refresh() } } label: {
+                Image(systemName: "arrow.clockwise").font(.system(size: 12 * s, weight: .semibold))
+                    .foregroundStyle(DS.Ink.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Refresh"))
+        }) {
+            content
+        }
+        .task { await monitor.poll() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch monitor.state {
+        case .checking:
+            note(String(localized: "Checking…"))
+        case .notInstalled:
+            note(String(localized: "The GitHub CLI (gh) is not installed."))
+        case .failed:
+            note(String(localized: "Couldn't check"))
+        case .loaded(let accounts) where accounts.isEmpty:
+            note(String(localized: "No GitHub account is signed in. Run gh auth login."))
+        case .loaded(let accounts):
+            loaded(accounts)
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(text).font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                .foregroundStyle(DS.Ink.secondary).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func loaded(_ accounts: [GitHubAccount]) -> some View {
+        let active = accounts.first { $0.isActive }
+        let manyHosts = Set(accounts.map(\.host)).count > 1
+        return ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 6 * s) {
+                HStack(spacing: 8 * s) {
+                    Circle().fill(active.map { $0.isValid ? DS.Severity.good : DS.Severity.critical } ?? DS.Ink.tertiary)
+                        .frame(width: 10 * s, height: 10 * s).accessibilityHidden(true)
+                    Text(active?.login ?? String(localized: "No active account"))
+                        .font(.system(size: 18 * s, weight: .semibold, design: .rounded))
+                        .foregroundStyle(DS.Ink.primary).lineLimit(1)
+                    Spacer()
+                }
+                .accessibilityElement(children: .combine)
+                ForEach(accounts) { a in
+                    let name = manyHosts ? a.login + " · " + a.host : a.login
+                    let text = !a.isValid ? String(localized: "Token invalid")
+                        : a.isActive ? String(localized: "Active") : String(localized: "Not active")
+                    HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
+                        Text(name).font(.system(size: 13 * s, weight: .semibold, design: .rounded))
+                            .foregroundStyle(DS.Ink.primary).lineLimit(1)
+                        Spacer(minLength: 4 * s)
+                        Text(text).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                            .foregroundStyle(!a.isValid ? DS.Severity.critical : a.isActive ? DS.Severity.good : DS.Ink.tertiary)
+                            .lineLimit(1)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(name + ", " + text)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+}
+
 // MARK: - Home server
+
+/// The distro's logo, drawn in the tile's ink colour. Falls back to nothing if
+/// the file is missing.
+private struct DistroLogo: View {
+    let distro: HomeServerDistro
+    let size: CGFloat
+
+    var body: some View {
+        if let image = Self.image(distro.logo) {
+            Image(nsImage: image).renderingMode(.template).resizable().scaledToFit()
+                .frame(width: size, height: size)
+                .foregroundStyle(DS.Ink.secondary)
+                .help(distro.name ?? distro.id)
+                .accessibilityLabel(distro.name ?? distro.id)
+        }
+    }
+
+    private static func image(_ logo: String) -> NSImage? {
+        guard let url = Bundle.module.url(forResource: "distro-" + logo, withExtension: "svg")
+                ?? Bundle.module.url(forResource: "distro-" + logo, withExtension: "svg", subdirectory: "Distros")
+        else { return nil }
+        let image = NSImage(contentsOf: url)
+        image?.isTemplate = true
+        return image
+    }
+}
 
 /// How a home server is doing, read over SSH and plain HTTP from the host the
 /// user sets. Off by default; nothing runs until host and user are valid.
@@ -1684,7 +1794,8 @@ struct HomeServerTile: View {
 
     private func overview(_ r: HomeServerReading) -> some View {
         VStack(alignment: .leading, spacing: 4 * s) {
-            HStack {
+            HStack(spacing: 6 * s) {
+                if let distro = r.distro { DistroLogo(distro: distro, size: 16 * s) }
                 Text(r.hostname).font(.system(size: 14 * s, weight: .semibold, design: .rounded))
                     .foregroundStyle(DS.Ink.primary).lineLimit(1)
                 Spacer(minLength: 4)

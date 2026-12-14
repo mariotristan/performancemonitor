@@ -5,14 +5,14 @@ import Testing
     private let homeTiles: [DashboardTile] = [.homeServer, .homeServer2, .homeServer3, .homeServer4]
 
     @Test func defaultOrderIsTheCurrentOne() {
-        #expect(DashboardTile.allCases == [.speedTest, .services, .aiUsage, .ollama, .docker, .cloud, .vpn, .homeServer, .homeServer2, .homeServer3, .homeServer4])
+        #expect(DashboardTile.allCases == [.speedTest, .services, .aiUsage, .ollama, .docker, .cloud, .vpn, .github, .homeServer, .homeServer2, .homeServer3, .homeServer4])
         #expect(DashboardTileLayout.order(fromStored: []) == DashboardTile.allCases)
     }
 
     @Test func storedOrderIsRespected() {
         let order = DashboardTileLayout.order(fromStored: ["ollama", "speedTest", "aiUsage", "services", "docker", "cloud", "homeServer", "homeServer2", "homeServer3", "homeServer4"])
         // The stored order predates the VPN tile, so it is appended after the rest.
-        #expect(order == [.ollama, .speedTest, .aiUsage, .services, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4, .vpn])
+        #expect(order == [.ollama, .speedTest, .aiUsage, .services, .docker, .cloud, .homeServer, .homeServer2, .homeServer3, .homeServer4, .vpn, .github])
     }
 
     @Test func theVpnTileIsOnByDefault() {
@@ -22,22 +22,22 @@ import Testing
 
     @Test func unknownStoredIdsAreIgnored() {
         let order = DashboardTileLayout.order(fromStored: ["bogus", "aiUsage", "cpu"])
-        #expect(order == [.aiUsage, .speedTest, .services, .ollama, .docker, .cloud, .vpn, .homeServer, .homeServer2, .homeServer3, .homeServer4])
+        #expect(order == [.aiUsage, .speedTest, .services, .ollama, .docker, .cloud, .vpn, .github, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func aTileMissingFromTheStoredOrderIsAppended() {
         let order = DashboardTileLayout.order(fromStored: ["services", "speedTest"])
-        #expect(order == [.services, .speedTest, .aiUsage, .ollama, .docker, .cloud, .vpn, .homeServer, .homeServer2, .homeServer3, .homeServer4])
+        #expect(order == [.services, .speedTest, .aiUsage, .ollama, .docker, .cloud, .vpn, .github, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func duplicatesInTheStoredOrderCountOnce() {
         let order = DashboardTileLayout.order(fromStored: ["ollama", "ollama", "services"])
-        #expect(order == [.ollama, .services, .speedTest, .aiUsage, .docker, .cloud, .vpn, .homeServer, .homeServer2, .homeServer3, .homeServer4])
+        #expect(order == [.ollama, .services, .speedTest, .aiUsage, .docker, .cloud, .vpn, .github, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func hiddenTilesAreRemoved() {
         let v = DashboardTileLayout.visible(order: DashboardTile.allCases, hidden: [.ollama, .services])
-        #expect(v == [.speedTest, .aiUsage, .docker, .cloud, .vpn, .homeServer, .homeServer2, .homeServer3, .homeServer4])
+        #expect(v == [.speedTest, .aiUsage, .docker, .cloud, .vpn, .github, .homeServer, .homeServer2, .homeServer3, .homeServer4])
     }
 
     @Test func visibleKeepsTheGivenOrder() {

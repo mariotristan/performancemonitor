@@ -205,6 +205,8 @@ final class MetricsEngine: ObservableObject {
     let cloud = CloudAccountsMonitor()
     /// Which known VPN clients are installed and running, for the VPN tile.
     let vpn = VPNMonitor()
+    /// The GitHub CLI's accounts, for the GitHub tile.
+    let github = GitHubMonitor()
     /// Location Services status, only so macOS will reveal the Wi-Fi name. No location is read.
     let locationPermission = LocationPermission()
     let homeServers: [HomeServerMonitor] = (1...HomeServerSlot.count).map { HomeServerMonitor(slot: $0) }

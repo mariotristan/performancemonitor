@@ -155,8 +155,27 @@ struct HomeServerStatusTests {
         for bad in ["rm ", ">", "sudo", "restart", "stop", "kill", "docker run"] {
             #expect(!stripped.contains(bad), "script must not contain \(bad)")
         }
-        for marker in ["##host", "##uptime", "##loadavg", "##nproc", "##meminfo", "##df", "##sensors", "##docker"] {
+        for marker in ["##host", "##os", "##uptime", "##loadavg", "##nproc", "##meminfo", "##df", "##sensors", "##docker"] {
             #expect(s.contains("echo \"\(marker)\""))
         }
+    }
+
+    @Test func readsTheDistro() throws {
+        let ubuntu = try #require(HomeServerDistro.parse(["PRETTY_NAME=\"Ubuntu 24.04.1 LTS\"", "ID=ubuntu", "ID_LIKE=debian"]))
+        #expect(ubuntu.logo == "ubuntu")
+        #expect(ubuntu.name == "Ubuntu 24.04.1 LTS")
+        #expect(HomeServerDistro.parse(["ID=fedora"])?.logo == "fedora")
+        #expect(HomeServerDistro.parse(["ID=rocky", "ID_LIKE=\"rhel centos fedora\""])?.logo == "rockylinux")
+        // A derivative nobody listed falls back to its family, then to plain Linux.
+        #expect(HomeServerDistro.parse(["ID=zorin", "ID_LIKE=\"ubuntu debian\""])?.logo == "ubuntu")
+        #expect(HomeServerDistro.parse(["ID=weirdos"])?.logo == "linux")
+        #expect(HomeServerDistro.parse(["NAME=x"]) == nil)
+        #expect(HomeServerDistro.parse([]) == nil)
+    }
+
+    @Test func distroRidesAlongInTheProbeOutput() throws {
+        let out = output().replacingOccurrences(of: "##uptime", with: "##os\nPRETTY_NAME=\"Debian GNU/Linux 12\"\nID=debian\n##uptime")
+        #expect(try #require(HomeServerProbe.parse(out)).distro?.logo == "debian")
+        #expect(try #require(HomeServerProbe.parse(output())).distro == nil)
     }
 }

@@ -31,16 +31,19 @@ public struct HomeServerReading: Equatable, Sendable {
     public let diskUsedBytes: Int
     public let temperatureC: Double?
     public let containers: [HomeServerContainer]
+    public let distro: HomeServerDistro?
 
     public init(hostname: String, uptimeSeconds: Int, load1: Double, cores: Int,
                 memoryTotalBytes: Int, memoryAvailableBytes: Int,
                 diskTotalBytes: Int, diskUsedBytes: Int,
-                temperatureC: Double?, containers: [HomeServerContainer]) {
+                temperatureC: Double?, containers: [HomeServerContainer],
+                distro: HomeServerDistro? = nil) {
         self.hostname = hostname; self.uptimeSeconds = uptimeSeconds; self.load1 = load1
         self.cores = cores; self.memoryTotalBytes = memoryTotalBytes
         self.memoryAvailableBytes = memoryAvailableBytes
         self.diskTotalBytes = diskTotalBytes; self.diskUsedBytes = diskUsedBytes
         self.temperatureC = temperatureC; self.containers = containers
+        self.distro = distro
     }
 
     public var memoryUsedFraction: Double {
@@ -58,6 +61,7 @@ public struct HomeServerReading: Equatable, Sendable {
 public enum HomeServerProbe {
     public static let script = """
     echo "##host"; hostname
+    echo "##os"; grep -E "^(ID|ID_LIKE|PRETTY_NAME)=" /etc/os-release 2>/dev/null
     echo "##uptime"; cat /proc/uptime
     echo "##loadavg"; cat /proc/loadavg
     echo "##nproc"; nproc
@@ -90,7 +94,8 @@ public enum HomeServerProbe {
                                  memoryTotalBytes: memTotal, memoryAvailableBytes: memAvail,
                                  diskTotalBytes: disk.total, diskUsedBytes: disk.used,
                                  temperatureC: temperature(sections["sensors"] ?? []),
-                                 containers: containers(sections["docker"] ?? []))
+                                 containers: containers(sections["docker"] ?? []),
+                                 distro: HomeServerDistro.parse(sections["os"] ?? []))
     }
 
     private static func split(_ output: String) -> [String: [String]] {

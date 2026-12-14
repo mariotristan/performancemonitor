@@ -671,3 +671,9 @@
 "User" = "用户";
 "Key path" = "密钥路径";
 "One per line: Name | URL. Only addresses on the host above are checked." = "每行一个：名称 | URL。只会检查上方主机的地址。";
+"Active" = "活跃";
+"Not active" = "未激活";
+"Token invalid" = "令牌无效";
+"No active account" = "没有活跃账户";
+"The GitHub CLI (gh) is not installed." = "未安装 GitHub CLI（gh）。";
+"No GitHub account is signed in. Run gh auth login." = "未登录任何 GitHub 账户。请运行 gh auth login。";
