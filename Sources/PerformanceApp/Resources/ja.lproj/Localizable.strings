@@ -659,7 +659,7 @@
 "The server could not be reached." = "サーバーに接続できません。";
 "The server did not answer in time." = "サーバーが時間内に応答しませんでした。";
 "The server's status could not be read. Check the settings." = "サーバーの状態を読み取れませんでした。設定を確認してください。";
-"Key file not found. Check the key path in the tile's settings." = "キーファイルが見つかりません。タイルの設定でキーのパスを確認してください。";
+"Key file not found. Check the key path in the tile's settings." = "鍵ファイルが見つかりません。タイルの設定で鍵のパスを確認してください。";
 "Name" = "名前";
 "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "指定したホストにのみ、SSH鍵で接続し、読み取りだけを行います。サーバー上のものは何も変更せず、パスワードも保存しません。";
 "User" = "ユーザー";

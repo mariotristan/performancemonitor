@@ -81,8 +81,14 @@ import Testing
         #expect(!h.contains(.homeServer))
     }
 
+    @Test func upgradeWithHomeServerHiddenHidesAllSlots() {
+        let old = ["speedTest", "services", "aiUsage", "ollama", "docker", "cloud", "homeServer"]
+        let h = DashboardTileLayout.hidden(storedHidden: ["homeServer"], knownTiles: old)
+        #expect(h == [.homeServer, .homeServer2, .homeServer3, .homeServer4])
+    }
+
     @Test func aShownSlotStaysShown() {
         let known = DashboardTile.allCases.map(\.rawValue)
-        #expect(DashboardTileLayout.hidden(storedHidden: [], knownTiles: known).isEmpty)
+        #expect(DashboardTileLayout.hidden(storedHidden: ["homeServer3"], knownTiles: known) == [.homeServer3])
     }
 }
