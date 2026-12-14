@@ -14,6 +14,7 @@ extension DashboardTile: Transferable {
         case .ollama:    "Ollama"
         case .docker:    "Docker"
         case .cloud:     String(localized: "Cloud")
+        case .vpn:       String(localized: "VPN")
         case .homeServer: String(localized: "Home server")
         case .homeServer2: String(localized: "Home server 2")
         case .homeServer3: String(localized: "Home server 3")
@@ -29,6 +30,7 @@ extension DashboardTile: Transferable {
         case .ollama:    "cpu"
         case .docker:    "shippingbox"
         case .cloud:     "cloud.fill"
+        case .vpn:       "lock.shield"
         case .homeServer, .homeServer2, .homeServer3, .homeServer4: "server.rack"
         }
     }
@@ -41,6 +43,7 @@ extension DashboardTile: Transferable {
         case .ollama:    DS.Accent.gpu
         case .docker:    DS.Accent.disk
         case .cloud:     DS.Accent.bluetooth
+        case .vpn:       DS.Accent.networkUp
         case .homeServer, .homeServer2, .homeServer3, .homeServer4: DS.Accent.disk
         }
     }

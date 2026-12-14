@@ -49,6 +49,7 @@ struct DashboardView: View {
         case .ollama:    OllamaTile(monitor: engine.ollama, height: height)
         case .docker:    DockerTile(monitor: engine.docker, height: height)
         case .cloud:     CloudAccountsTile(monitor: engine.cloud, height: height)
+        case .vpn:       VPNTile(monitor: engine.vpn, height: height)
         case .homeServer, .homeServer2, .homeServer3, .homeServer4:
             if let slot = tile.homeServerSlot { HomeServerTile(monitor: engine.homeServers[slot - 1], height: height) }
         }

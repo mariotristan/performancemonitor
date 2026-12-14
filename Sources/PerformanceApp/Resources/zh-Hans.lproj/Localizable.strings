@@ -578,6 +578,9 @@
 "Run again" = "再次运行";
 "Run test" = "开始测试";
 "Running" = "运行中";
+"Tunnel up" = "隧道已连接";
+"No VPN tunnel" = "无 VPN 隧道";
+"No known VPN client is installed." = "未安装已知的 VPN 客户端。";
 "Save" = "存储";
 "Services" = "服务";
 "Show" = "显示";
