@@ -168,6 +168,22 @@ struct DashboardView: View {
                 .font(.system(size: 26 * scale, weight: .semibold, design: .rounded))
                 .foregroundStyle(DS.Ink.primary)
             Spacer()
+            // The green window button already does this, but it is easy to miss
+            // under the transparent title bar, so the header says it in words.
+            Button {
+                window?.toggleFullScreen(nil)
+            } label: {
+                Label(isFullScreen ? String(localized: "Exit full screen") : String(localized: "Full screen"),
+                      systemImage: isFullScreen ? "arrow.down.right.and.arrow.up.left"
+                                                : "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 12 * scale, weight: .medium))
+                    .foregroundStyle(isFullScreen ? DS.Accent.cpu : DS.Ink.secondary)
+                    .padding(.horizontal, 12 * scale)
+                    .padding(.vertical, 6 * scale)
+                    .background(Capsule().fill(DS.Surface.raised))
+            }
+            .buttonStyle(.plain)
+            .disabled(window == nil)
             Button {
                 keepOnTop.toggle()
             } label: {

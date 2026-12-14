@@ -513,6 +513,8 @@
 "Set by the theme" = "テーマで設定";
 "Dashboard" = "ダッシュボード";
 "Keep on top" = "常に手前に表示";
+"Full screen" = "フルスクリーン";
+"Exit full screen" = "フルスクリーンを終了";
 
 /* MARK: - Dashboard tiles: Speed Test, Services, AI Usage, Ollama, and their alerts */
 "%.0f%% GPU" = "%.0f%% GPU";

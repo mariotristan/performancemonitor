@@ -513,6 +513,8 @@
 "Set by the theme" = "Definido por el tema";
 "Dashboard" = "Panel de control";
 "Keep on top" = "Mantener encima";
+"Full screen" = "Pantalla completa";
+"Exit full screen" = "Salir de pantalla completa";
 
 /* MARK: - Dashboard tiles: Speed Test, Services, AI Usage, Ollama, and their alerts */
 "%.0f%% GPU" = "%.0f%% GPU";

@@ -512,6 +512,8 @@
 "Set by the theme" = "由主题决定";
 "Dashboard" = "仪表板";
 "Keep on top" = "保持在最前";
+"Full screen" = "全屏";
+"Exit full screen" = "退出全屏";
 
 /* MARK: - Dashboard tiles: Speed Test, Services, AI Usage, Ollama, and their alerts */
 "%.0f%% GPU" = "%.0f%% GPU";

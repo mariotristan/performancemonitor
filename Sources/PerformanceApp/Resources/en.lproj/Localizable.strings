@@ -513,6 +513,8 @@
 "Set by the theme" = "Set by the theme";
 "Dashboard" = "Dashboard";
 "Keep on top" = "Keep on top";
+"Full screen" = "Full screen";
+"Exit full screen" = "Exit full screen";
 
 /* MARK: - Dashboard tiles: Speed Test, Services, AI Usage, Ollama, and their alerts */
 "%.0f%% GPU" = "%.0f%% GPU";

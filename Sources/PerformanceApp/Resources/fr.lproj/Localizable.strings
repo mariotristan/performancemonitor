@@ -513,6 +513,8 @@
 "Set by the theme" = "Défini par le thème";
 "Dashboard" = "Tableau de bord";
 "Keep on top" = "Garder au premier plan";
+"Full screen" = "Plein écran";
+"Exit full screen" = "Quitter le plein écran";
 
 /* MARK: - Dashboard tiles: Speed Test, Services, AI Usage, Ollama, and their alerts */
 "%.0f%% GPU" = "%.0f%% GPU";
