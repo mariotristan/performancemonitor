@@ -1512,15 +1512,17 @@ struct HomeServerTile: View {
     private static let readingCost = 110.0
     private static let failureLineCost = 52.0
 
+    private var title: String { monitor.displayName(default: monitor.defaultTitle) }
+
     var body: some View {
-        DashTile(panel: nil, color: DS.Accent.disk, title: String(localized: "Home server"),
+        DashTile(panel: nil, color: DS.Accent.disk, title: title,
                  icon: "server.rack", height: height, trailing: {
             Button { showingSettings = true } label: {
                 Image(systemName: "gearshape").font(.system(size: 12 * s, weight: .semibold))
                     .foregroundStyle(DS.Ink.secondary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Home server settings"))
+            .accessibilityLabel("\(String(localized: "Home server settings")): \(title)")
             .popover(isPresented: $showingSettings, arrowEdge: .bottom) { HomeServerSettings(monitor: monitor) }
         }) {
             content
@@ -1686,6 +1688,7 @@ struct HomeServerTile: View {
         case .authFailed: text = String(localized: "The server refused the key. Check the user and key path in the tile's settings.")
         case .unreachable: text = String(localized: "The server could not be reached.")
         case .timedOut: text = String(localized: "The server did not answer in time.")
+        case .keyNotFound: text = String(localized: "Key file not found. Check the key path in the tile's settings.")
         case .other: text = String(localized: "The server's status could not be read. Check the settings.")
         }
         return HStack(alignment: .firstTextBaseline, spacing: 6 * s) {
@@ -1725,10 +1728,14 @@ private struct HomeServerSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(String(localized: "Home server")).font(.headline)
+            Text(monitor.displayName(default: monitor.defaultTitle)).font(.headline)
             Text(String(localized: "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
+                GridRow {
+                    Text(String(localized: "Name"))
+                    TextField(monitor.defaultTitle, text: $monitor.name).textFieldStyle(.roundedBorder).frame(width: 240)
+                }
                 GridRow {
                     Text(String(localized: "Host"))
                     TextField("192.168.1.10", text: $monitor.host).textFieldStyle(.roundedBorder).frame(width: 240)

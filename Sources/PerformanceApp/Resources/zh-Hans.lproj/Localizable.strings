@@ -658,6 +658,8 @@
 "The server could not be reached." = "无法连接到服务器。";
 "The server did not answer in time." = "服务器未在规定时间内响应。";
 "The server's status could not be read. Check the settings." = "无法读取服务器状态。请检查设置。";
+"Key file not found. Check the key path in the tile's settings." = "未找到密钥文件。请在磁贴的设置中检查密钥路径。";
+"Name" = "名称";
 "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "仅连接到你设置的主机，使用你的 SSH 密钥，并且只读取。绝不会更改服务器上的任何内容，也不会保存密码。";
 "User" = "用户";
 "Key path" = "密钥路径";

@@ -31,4 +31,21 @@ import Testing
         #expect(HomeServerSlot.tile(forSlot: 0) == nil)
         #expect(HomeServerSlot.tile(forSlot: 5) == nil)
     }
+
+    @Test func displayNameFallsBackWhenEmpty() {
+        #expect(HomeServerSlot.displayName(custom: "", defaultTitle: "Home server 2") == "Home server 2")
+    }
+
+    @Test func displayNameTrimsAndSingleLines() {
+        #expect(HomeServerSlot.displayName(custom: "  NAS\nbackup  ", defaultTitle: "Home server") == "NAS backup")
+    }
+
+    @Test func displayNameIsTruncated() {
+        let long = String(repeating: "a", count: 60)
+        #expect(HomeServerSlot.displayName(custom: long, defaultTitle: "Home server") == String(repeating: "a", count: 40))
+    }
+
+    @Test func whitespaceOnlyNameUsesDefault() {
+        #expect(HomeServerSlot.displayName(custom: " \n\t ", defaultTitle: "Home server 3") == "Home server 3")
+    }
 }

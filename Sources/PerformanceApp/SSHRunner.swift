@@ -8,7 +8,7 @@ import PerformanceAppCore
 /// user are validated first, so nothing unvalidated can reach the command line.
 enum SSHRunner {
     enum Failure: Error, Equatable {
-        case hostKeyUnknown, authFailed, unreachable, timedOut, other
+        case hostKeyUnknown, authFailed, unreachable, timedOut, keyNotFound, other
     }
 
     static func run(script: String, host: String, user: String, keyPath: String,
@@ -20,7 +20,7 @@ enum SSHRunner {
         guard !expanded.isEmpty, !expanded.hasPrefix("-"), !expanded.contains("\0") else { return .failure(.other) }
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: expanded, isDirectory: &isDirectory), !isDirectory.boolValue
-        else { return .failure(.other) }
+        else { return .failure(.keyNotFound) }
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/ssh")

@@ -659,6 +659,8 @@
 "The server could not be reached." = "De server is niet bereikbaar.";
 "The server did not answer in time." = "De server antwoordde niet op tijd.";
 "The server's status could not be read. Check the settings." = "De serverstatus kon niet worden gelezen. Controleer de instellingen.";
+"Key file not found. Check the key path in the tile's settings." = "Sleutelbestand niet gevonden. Controleer het sleutelpad in de instellingen van de tegel.";
+"Name" = "Naam";
 "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "Maakt alleen verbinding met de host die je opgeeft, met je SSH-sleutel, en leest alleen. Er wordt niets op de server gewijzigd en geen wachtwoord opgeslagen.";
 "User" = "Gebruiker";
 "Key path" = "Sleutelpad";

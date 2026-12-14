@@ -659,6 +659,8 @@
 "The server could not be reached." = "Le serveur est injoignable.";
 "The server did not answer in time." = "Le serveur n'a pas répondu à temps.";
 "The server's status could not be read. Check the settings." = "L'état du serveur n'a pas pu être lu. Vérifiez les réglages.";
+"Key file not found. Check the key path in the tile's settings." = "Fichier de clé introuvable. Vérifiez le chemin de la clé dans les réglages de la tuile.";
+"Name" = "Nom";
 "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "Se connecte uniquement à l'hôte indiqué, avec votre clé SSH, et ne fait que lire. Rien n'est modifié sur le serveur et aucun mot de passe n'est enregistré.";
 "User" = "Utilisateur";
 "Key path" = "Chemin de la clé";

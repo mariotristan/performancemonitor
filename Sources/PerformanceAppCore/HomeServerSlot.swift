@@ -19,4 +19,16 @@ public enum HomeServerSlot {
         default: nil
         }
     }
+
+    /// The title drawn on a slot's tile: the user's own name when set (one line,
+    /// at most 40 characters), otherwise `defaultTitle`.
+    public static func displayName(custom: String, defaultTitle: String) -> String {
+        let singleLine = custom
+            .split(whereSeparator: { $0.isNewline })
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        let name = String(singleLine.prefix(40)).trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? defaultTitle : name
+    }
 }

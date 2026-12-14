@@ -659,6 +659,8 @@
 "The server could not be reached." = "Der Server ist nicht erreichbar.";
 "The server did not answer in time." = "Der Server hat nicht rechtzeitig geantwortet.";
 "The server's status could not be read. Check the settings." = "Der Serverstatus konnte nicht gelesen werden. Prüfe die Einstellungen.";
+"Key file not found. Check the key path in the tile's settings." = "Schlüsseldatei nicht gefunden. Prüfe den Schlüsselpfad in den Einstellungen der Kachel.";
+"Name" = "Name";
 "Connects only to the host you set, with your SSH key, and only reads. It never changes anything on the server and stores no password." = "Verbindet sich nur mit dem angegebenen Host, per SSH-Schlüssel, und liest nur. Auf dem Server wird nichts geändert und kein Passwort gespeichert.";
 "User" = "Benutzer";
 "Key path" = "Schlüsselpfad";

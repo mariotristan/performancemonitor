@@ -32,15 +32,17 @@ final class HomeServerMonitor: ObservableObject {
     @Published var keyPath: String { didSet { defaults.set(keyPath, forKey: keys.keyPath) } }
     @Published var servicesText: String { didSet { defaults.set(servicesText, forKey: keys.services) } }
 
+    @Published var name: String { didSet { defaults.set(name, forKey: keys.name) } }
+
     let slot: Int
     private let keys: Keys
 
     private struct Keys {
-        let host: String, user: String, keyPath: String, services: String
+        let host: String, user: String, keyPath: String, services: String, name: String
         init(slot: Int) {
             let p = HomeServerSlot.keyPrefix(slot: slot)
             host = p + ".host"; user = p + ".user"
-            keyPath = p + ".keyPath"; services = p + ".services"
+            keyPath = p + ".keyPath"; services = p + ".services"; name = p + ".name"
         }
     }
     static let defaultKeyPath = "~/.ssh/id_ed25519"
@@ -70,6 +72,15 @@ final class HomeServerMonitor: ObservableObject {
         user = d.string(forKey: keys.user) ?? ""
         keyPath = d.string(forKey: keys.keyPath) ?? Self.defaultKeyPath
         servicesText = d.string(forKey: keys.services) ?? ""
+        name = d.string(forKey: keys.name) ?? ""
+    }
+
+    /// The slot's default localized title ("Home server", "Home server 2", ...).
+    var defaultTitle: String { HomeServerSlot.tile(forSlot: slot)?.title ?? String(localized: "Home server") }
+
+    /// What the tile and its settings show: the custom name, else the default title.
+    func displayName(default defaultTitle: String) -> String {
+        HomeServerSlot.displayName(custom: name, defaultTitle: defaultTitle)
     }
 
     private var isConfigured: Bool {
