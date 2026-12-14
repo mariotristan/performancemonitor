@@ -1493,10 +1493,9 @@ struct CloudAccountsTile: View {
 
 /// Whether a VPN tunnel is up, and which known VPN clients (GlobalProtect,
 /// Netskope) are installed and running. Local only: the app list and the Mac's
-/// own network interfaces. Nothing is read from the clients and nothing is sent.
+/// own network interface list. Nothing is read from the clients and nothing is sent.
 struct VPNTile: View {
     @ObservedObject var monitor: VPNMonitor
-    @ObservedObject var engine: MetricsEngine
     let height: CGFloat
     @Environment(\.dashScale) private var s
 
@@ -1510,7 +1509,7 @@ struct VPNTile: View {
 
     private var status: VPNStatus {
         VPNSummary.make(installed: monitor.installed, running: monitor.running,
-                        tunnels: VPNSummary.tunnels(from: engine.localInterfaces))
+                        tunnels: monitor.tunnels)
     }
 
     private var content: some View {

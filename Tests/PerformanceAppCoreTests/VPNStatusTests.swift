@@ -51,11 +51,16 @@ struct VPNStatusTests {
         #expect(s.hasTunnel)
     }
 
-    @Test func onlyVpnInterfacesBecomeTunnels() {
-        let ifaces = [LocalInterface(name: "en0", address: "192.168.1.5", kind: .wifi),
-                      LocalInterface(name: "utun4", address: "10.1.2.3", kind: .vpn),
-                      LocalInterface(name: "en5", address: "192.168.2.5", kind: .ethernet)]
-        let t = VPNSummary.tunnels(from: ifaces)
-        #expect(t == [VPNTunnel(name: "utun4", address: "10.1.2.3")])
+    @Test func tunnelInterfacesAreRecognisedByName() {
+        for n in ["utun0", "utun12", "ppp0", "ipsec0"] { #expect(VPNTunnels.isTunnelInterface(n), "\(n)") }
+        for n in ["en0", "lo0", "bridge100", "awdl0", "llw0", "gif0", "tun0", ""] { #expect(!VPNTunnels.isTunnelInterface(n), "\(n)") }
+    }
+
+    @Test func onlyRealAddressesCountAsATunnel() {
+        #expect(VPNTunnels.isUsableAddress("10.1.2.3"))
+        #expect(VPNTunnels.isUsableAddress("100.64.0.7"))
+        #expect(!VPNTunnels.isUsableAddress("169.254.12.1"))   // self-assigned, not a VPN address
+        #expect(!VPNTunnels.isUsableAddress("0.0.0.0"))
+        #expect(!VPNTunnels.isUsableAddress(""))
     }
 }

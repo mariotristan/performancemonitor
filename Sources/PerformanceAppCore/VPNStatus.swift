@@ -61,9 +61,18 @@ public enum VPNSummary {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         return VPNStatus(clients: rows, tunnels: unique)
     }
+}
 
-    /// The VPN interfaces among the Mac's local interfaces.
-    public static func tunnels(from interfaces: [LocalInterface]) -> [VPNTunnel] {
-        interfaces.filter { $0.kind == .vpn }.map { VPNTunnel(name: $0.name, address: $0.address) }
+/// Which network interfaces count as a VPN tunnel. The same rule the Network
+/// panel uses (`utun`, `ppp` and `ipsec` interfaces), with a usable address.
+public enum VPNTunnels {
+    public static func isTunnelInterface(_ name: String) -> Bool {
+        name.hasPrefix("utun") || name.hasPrefix("ppp") || name.hasPrefix("ipsec")
+    }
+
+    /// Not empty, not 0.0.0.0 and not a self-assigned 169.254.x.x address, which a
+    /// system tunnel can carry without any VPN being connected.
+    public static func isUsableAddress(_ address: String) -> Bool {
+        !address.isEmpty && address != "0.0.0.0" && !address.hasPrefix("169.254.")
     }
 }
