@@ -129,6 +129,44 @@ struct HomeServerStatusTests {
         #expect(r.containers.first?.health == .unhealthy)
     }
 
+    @Test func listsEveryRealDisk() throws {
+        let df = """
+        Filesystem 1-blocks Used Available Capacity Mounted on
+        /dev/sdb1 4000000000000 1000000000000 3000000000000 25% /mnt/data
+        /dev/sda2 250901458944 183112712192 54969118720 77% /
+        /dev/sda1 536870912 6000000 530000000 2% /boot/efi
+        /dev/sda2 250901458944 183112712192 54969118720 77% /var/lib/docker/x
+        /dev/sdc1 8000000000000 2000000000000 6000000000000 25% /mnt/My Backup
+        """
+        let out = output().replacingOccurrences(of: "/dev/sda2      250901458944 183112712192 54969118720      77% /\n", with: df + "\n")
+            .replacingOccurrences(of: "Filesystem         1-blocks         Used   Available Capacity Mounted on\n", with: "")
+        let r = try #require(HomeServerProbe.parse(out))
+        #expect(r.disks.map(\.mount) == ["/", "/mnt/data", "/mnt/My Backup"])
+        #expect(r.diskTotalBytes == 250901458944)
+    }
+
+    @Test func readsTheExtraDetails() throws {
+        let extra = """
+        ##os
+        PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+        ##kernel
+        6.1.0-18-amd64
+        ##cpu
+        model name\t: Intel(R) N100
+        ##ip
+        192.168.1.10 172.17.0.1
+        """
+        let out = output(sensors: sensors, docker: dockerBlock) + extra + "\n"
+            + "##meminfo\nSwapTotal: 1000 kB\nSwapFree: 400 kB\n"
+        let d = try #require(HomeServerProbe.parse(out)).details
+        #expect(d.osName == "Debian GNU/Linux 12 (bookworm)")
+        #expect(d.kernel == "6.1.0-18-amd64")
+        #expect(d.cpuModel == "Intel(R) N100")
+        #expect(d.load5 == 1.74 && d.load15 == 1.73)
+        #expect(d.addresses == ["192.168.1.10", "172.17.0.1"])
+        #expect(!d.sensors.isEmpty)
+    }
+
     @Test func missingRequiredSectionIsNil() {
         #expect(HomeServerProbe.parse(output(df: false)) == nil)
     }

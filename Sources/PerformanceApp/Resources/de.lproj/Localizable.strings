@@ -678,3 +678,15 @@
 "No active account" = "Kein aktives Konto";
 "The GitHub CLI (gh) is not installed." = "Die GitHub-CLI (gh) ist nicht installiert.";
 "No GitHub account is signed in. Run gh auth login." = "Kein GitHub-Konto angemeldet. Führe gh auth login aus.";
+"Details" = "Details";
+"Kernel" = "Kernel";
+"Processor" = "Prozessor";
+"Cores" = "Kerne";
+"Load 1 / 5 / 15 min" = "Last 1 / 5 / 15 Min.";
+"Swap" = "Swap";
+"Addresses" = "Adressen";
+"Disk %@" = "Datenträger %@";
+"%@ used of %@" = "%@ von %@ belegt";
+"since %@" = "seit %@";
+"Open the incident page" = "Störungsseite öffnen";
+"Close" = "Schließen";

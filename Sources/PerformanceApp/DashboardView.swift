@@ -15,9 +15,13 @@ import PerformanceAppCore
 /// so their samplers run only then. See `WindowVisibilityAccessor`.
 struct DashboardView: View {
     @ObservedObject var engine: MetricsEngine
-    @Environment(\.openWindow) private var openWindow
 
     @State private var isContentVisible = true
+    /// The metric whose full detail is showing over the dashboard, if any.
+    @State private var detailPanel: MetricsEngine.Panel?
+    /// A dashboard-only tile shown enlarged over the dashboard, if any. These
+    /// have no detail view of their own, so the overlay gives the tile room.
+    @State private var expandedTile: DashboardTile?
     @State private var window: NSWindow?
     /// In full screen every tile is fitted on screen at once; in a window it scrolls.
     @State private var isFullScreen = false
@@ -41,10 +45,10 @@ struct DashboardView: View {
     private var visibleTiles: [DashboardTile] { engine.settings.visibleDashboardTiles }
 
     @ViewBuilder
-    private func dashboardOnlyTile(_ tile: DashboardTile, height: CGFloat) -> some View {
+    private func dashboardOnlyTile(_ tile: DashboardTile, height: CGFloat, expanded: Bool = false) -> some View {
         switch tile {
         case .speedTest: SpeedTestTile(runner: engine.speedTest, engine: engine, height: height)
-        case .services:  ServicesTile(monitor: engine.serviceStatus, height: height)
+        case .services:  ServicesTile(monitor: engine.serviceStatus, height: height, expanded: expanded)
         case .aiUsage:   AIUsageTile(monitor: engine.aiUsage, height: height)
         case .ollama:    OllamaTile(monitor: engine.ollama, height: height)
         case .docker:    DockerTile(monitor: engine.docker, height: height)
@@ -52,13 +56,26 @@ struct DashboardView: View {
         case .vpn:       VPNTile(monitor: engine.vpn, height: height)
         case .github:    GitHubTile(monitor: engine.github, height: height)
         case .homeServer, .homeServer2, .homeServer3, .homeServer4:
-            if let slot = tile.homeServerSlot { HomeServerTile(monitor: engine.homeServers[slot - 1], height: height) }
+            if let slot = tile.homeServerSlot { HomeServerTile(monitor: engine.homeServers[slot - 1], height: height, expanded: expanded) }
         }
     }
 
     var body: some View {
         VStack(spacing: 0) {
             if isContentVisible { content } else { Color.clear }
+        }
+        .overlay {
+            if isContentVisible, let panel = detailPanel { detailOverlay(panel) }
+            else if isContentVisible, let tile = expandedTile { tileOverlay(tile) }
+        }
+        .onChange(of: detailPanel) { old, new in
+            // The detail view's own samplers (per-process rates, ports, …) run
+            // only while it is on screen, as they do for a detail window.
+            if let old { engine.setPanelVisible(false, for: old) }
+            if let new { engine.setPanelVisible(true, for: new) }
+        }
+        .onChange(of: isContentVisible) { _, visible in
+            if !visible { detailPanel = nil; expandedTile = nil }
         }
         .frame(minWidth: 760, minHeight: 520)
         .background(DS.Surface.background)
@@ -153,6 +170,10 @@ struct DashboardView: View {
                         // monitor never starts polling.
                         ForEach(visibleTiles) { tile in
                             dashboardOnlyTile(tile, height: tileHeight)
+                                .contentShape(Rectangle())
+                                // Buttons and fields inside a tile take their own
+                                // clicks first; only the rest of the tile expands it.
+                                .onTapGesture { withAnimation(.easeOut(duration: 0.15)) { expandedTile = tile } }
                         }
                     }
                 }
@@ -226,8 +247,84 @@ struct DashboardView: View {
     }
 
     private func openDetail(_ panel: MetricsEngine.Panel) {
-        NSApp.activate(ignoringOtherApps: true)
-        openWindow(id: "detail", value: panel)
+        withAnimation(.easeOut(duration: 0.15)) { detailPanel = panel }
+    }
+
+    private func closeDetail() {
+        withAnimation(.easeOut(duration: 0.15)) { detailPanel = nil; expandedTile = nil }
+    }
+
+    /// A dashboard-only tile at overlay size, so none of its rows are cut off.
+    private func tileOverlay(_ tile: DashboardTile) -> some View {
+        GeometryReader { geo in
+            ZStack {
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { closeDetail() }
+                    .accessibilityLabel(String(localized: "Close"))
+                    .accessibilityAddTraits(.isButton)
+                VStack(alignment: .trailing, spacing: 8) {
+                    Button(action: closeDetail) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 22))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(DS.Ink.primary, DS.Surface.raised)
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.cancelAction)
+                    .accessibilityLabel(String(localized: "Close"))
+                    dashboardOnlyTile(tile, height: max(300, min(geo.size.height - 120, 760)), expanded: true)
+                        .frame(maxWidth: 640)
+                        .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
+                }
+                .padding(32)
+            }
+        }
+        .transition(.opacity)
+    }
+
+    /// All of a metric's detail over a dimmed dashboard. Click outside, the
+    /// close button or Esc dismisses it.
+    private func detailOverlay(_ panel: MetricsEngine.Panel) -> some View {
+        ZStack {
+            Color.black.opacity(0.45)
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { closeDetail() }
+                .accessibilityLabel(String(localized: "Close"))
+                .accessibilityAddTraits(.isButton)
+            VStack(spacing: 0) {
+                HStack {
+                    Text(panel.title)
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .foregroundStyle(DS.Ink.primary)
+                    Spacer()
+                    Button(action: closeDetail) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 18))
+                            .foregroundStyle(DS.Ink.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.cancelAction)
+                    .accessibilityLabel(String(localized: "Close"))
+                }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                Divider().overlay(DS.hairline)
+                ScrollView {
+                    DetailContent(kind: panel, engine: engine)
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .frame(maxWidth: 560, maxHeight: 760)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.Surface.background))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(DS.hairline, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
+            .padding(32)
+        }
+        .transition(.opacity)
     }
 }
 
