@@ -678,3 +678,15 @@
 "No active account" = "有効なアカウントがありません";
 "The GitHub CLI (gh) is not installed." = "GitHub CLI（gh）がインストールされていません。";
 "No GitHub account is signed in. Run gh auth login." = "サインイン中の GitHub アカウントがありません。gh auth login を実行してください。";
+"Details" = "詳細";
+"Kernel" = "カーネル";
+"Processor" = "プロセッサ";
+"Cores" = "コア数";
+"Load 1 / 5 / 15 min" = "負荷 1 / 5 / 15 分";
+"Swap" = "スワップ";
+"Addresses" = "アドレス";
+"Disk %@" = "ディスク %@";
+"%@ used of %@" = "%@ 使用 / 全体 %@";
+"since %@" = "%@ から";
+"Open the incident page" = "インシデントのページを開く";
+"Close" = "閉じる";

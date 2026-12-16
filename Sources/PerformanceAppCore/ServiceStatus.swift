@@ -6,6 +6,20 @@ public enum ServiceHealth: Int, Comparable, Sendable {
     public static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
 }
 
+/// One open incident with whatever the feed says about it.
+public struct ProviderIncident: Equatable, Sendable {
+    public let title: String
+    public let detail: String?
+    public let started: Date?
+    public let link: URL?
+
+    public init(title: String, detail: String? = nil, started: Date? = nil, link: URL? = nil) {
+        self.title = title; self.started = started; self.link = link
+        let trimmed = detail?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.detail = trimmed.flatMap { $0.isEmpty ? nil : String($0.prefix(400)) }
+    }
+}
+
 /// What one provider's public status feed says right now.
 public struct ProviderStatus: Equatable, Sendable {
     public let health: ServiceHealth
@@ -14,11 +28,16 @@ public struct ProviderStatus: Equatable, Sendable {
     /// The provider's own one-line summary, when its feed writes one (GitHub
     /// does). Everything else is worded by the app, so it can be localized.
     public let feedDescription: String?
+    /// The same incidents with their description, start time and page, where
+    /// the feed has them. Same order as `incidents`.
+    public let incidentDetails: [ProviderIncident]
 
-    public init(health: ServiceHealth, incidents: [String], feedDescription: String? = nil) {
+    public init(health: ServiceHealth, incidents: [String], feedDescription: String? = nil,
+                incidentDetails: [ProviderIncident] = []) {
         self.health = health
         self.incidents = incidents
         self.feedDescription = feedDescription
+        self.incidentDetails = incidentDetails
     }
 }
 
@@ -50,7 +69,15 @@ public enum StatusFeedParser {
         let names = open.map { ($0["service_name"] as? String) ?? "Google Cloud" }
         let worst: ServiceHealth = open.contains { ($0["status_impact"] as? String) == "SERVICE_OUTAGE" }
             ? .outage : (open.isEmpty ? .operational : .degraded)
-        return ProviderStatus(health: worst, incidents: names)
+        let details = open.map { e in
+            ProviderIncident(
+                title: (e["service_name"] as? String) ?? "Google Cloud",
+                detail: (e["external_desc"] as? String)
+                    ?? ((e["most_recent_update"] as? [String: Any])?["text"] as? String),
+                started: (e["begin"] as? String).flatMap(parseDate),
+                link: (e["uri"] as? String).flatMap { URL(string: "https://status.cloud.google.com/" + $0) })
+        }
+        return ProviderStatus(health: worst, incidents: names, incidentDetails: details)
     }
 
     /// AWS Health: `public/currentevents`. UTF-16, an array, empty when clear.
@@ -61,15 +88,20 @@ public enum StatusFeedParser {
         if trimmed.isEmpty { return ProviderStatus(health: .operational, incidents: []) }
         guard let list = json(Data(trimmed.utf8)) as? [[String: Any]] else { return nil }
         var names: [String] = []
+        var details: [ProviderIncident] = []
         var worst = ServiceHealth.operational
         for event in list {
             let code = "\(event["status"] ?? "")"
             if code == "0" { continue }
             let service = (event["service_name"] as? String) ?? "AWS"
-            names.append((event["region_name"] as? String).map { "\(service) (\($0))" } ?? service)
+            let name = (event["region_name"] as? String).map { "\(service) (\($0))" } ?? service
+            names.append(name)
+            details.append(ProviderIncident(
+                title: name, detail: event["summary"] as? String,
+                started: Double("\(event["date"] ?? "")").map { Date(timeIntervalSince1970: $0) }))
             worst = max(worst, code == "3" ? .outage : .degraded)
         }
-        return ProviderStatus(health: worst, incidents: names)
+        return ProviderStatus(health: worst, incidents: names, incidentDetails: details)
     }
 
     /// Azure status: the RSS feed lists what is currently posted. Items that
@@ -80,10 +112,19 @@ public enum StatusFeedParser {
         parser.delegate = reader
         guard parser.parse() else { return nil }
         let open = reader.itemTitles.filter { !$0.localizedCaseInsensitiveContains("resolved") }
-        return ProviderStatus(health: open.isEmpty ? .operational : .degraded, incidents: open)
+        return ProviderStatus(health: open.isEmpty ? .operational : .degraded, incidents: open,
+                              incidentDetails: open.map { ProviderIncident(title: $0) })
     }
 
     // MARK: helpers
+
+    private static func parseDate(_ text: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: text) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: text)
+    }
 
     private static func json(_ data: Data) -> Any? { try? JSONSerialization.jsonObject(with: data) }
 

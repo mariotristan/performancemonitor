@@ -43,6 +43,15 @@ struct ServiceStatusTests {
         #expect(s.health == .degraded)
     }
 
+    @Test func gcpKeepsDescriptionStartAndLink() throws {
+        let json = #"[{"service_name":"GKE","status_impact":"SERVICE_DISRUPTION","begin":"2026-12-16T10:00:00+00:00","external_desc":"  Nodes fail to start  ","uri":"incidents/abc"}]"#
+        let i = try #require(StatusFeedParser.gcp(d(json))?.incidentDetails.first)
+        #expect(i.title == "GKE")
+        #expect(i.detail == "Nodes fail to start")
+        #expect(i.started != nil)
+        #expect(i.link?.absoluteString == "https://status.cloud.google.com/incidents/abc")
+    }
+
     @Test func gcpAnOpenOutageMakesItAnOutage() throws {
         let s = try #require(StatusFeedParser.gcp(d(#"[{"service_name":"GKE","status_impact":"SERVICE_OUTAGE"}]"#)))
         #expect(s.health == .outage)

@@ -44,16 +44,7 @@ struct DetailWindow: View {
         ScrollView {
             Group {
                 if isContentVisible {
-                    switch kind {
-                    case .cpu:       CPUDetailView(engine: engine)
-                    case .memory:    MemoryDetailView(engine: engine)
-                    case .network:   NetworkDetailView(engine: engine)
-                    case .disk:      DiskDetailView(engine: engine)
-                    case .gpu:       GPUDetailView(engine: engine)
-                    case .battery:   BatteryDetailView(engine: engine)
-                    case .bluetooth: BluetoothDetailView(engine: engine)
-                    case .thermal:   ThermalDetailView(engine: engine)
-                    }
+                    DetailContent(kind: kind, engine: engine)
                 } else {
                     // Holds the scroll content's height so nothing reflows while
                     // the real content is unmounted. Observes nothing.
@@ -70,6 +61,26 @@ struct DetailWindow: View {
         .background(WindowFloatAccessor(kind: kind, engine: engine,
                                         isContentVisible: $isContentVisible))
         .appColorScheme(engine.settings)
+    }
+}
+
+/// The detail view for one metric, shared by the detail window and the
+/// dashboard's overlay.
+struct DetailContent: View {
+    let kind: MetricsEngine.Panel
+    @ObservedObject var engine: MetricsEngine
+
+    var body: some View {
+        switch kind {
+        case .cpu:       CPUDetailView(engine: engine)
+        case .memory:    MemoryDetailView(engine: engine)
+        case .network:   NetworkDetailView(engine: engine)
+        case .disk:      DiskDetailView(engine: engine)
+        case .gpu:       GPUDetailView(engine: engine)
+        case .battery:   BatteryDetailView(engine: engine)
+        case .bluetooth: BluetoothDetailView(engine: engine)
+        case .thermal:   ThermalDetailView(engine: engine)
+        }
     }
 }
 

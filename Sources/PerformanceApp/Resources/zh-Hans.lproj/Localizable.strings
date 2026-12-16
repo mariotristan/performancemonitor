@@ -677,3 +677,15 @@
 "No active account" = "没有活跃账户";
 "The GitHub CLI (gh) is not installed." = "未安装 GitHub CLI（gh）。";
 "No GitHub account is signed in. Run gh auth login." = "未登录任何 GitHub 账户。请运行 gh auth login。";
+"Details" = "详情";
+"Kernel" = "内核";
+"Processor" = "处理器";
+"Cores" = "核心数";
+"Load 1 / 5 / 15 min" = "负载 1 / 5 / 15 分钟";
+"Swap" = "交换空间";
+"Addresses" = "地址";
+"Disk %@" = "磁盘 %@";
+"%@ used of %@" = "已用 %@，共 %@";
+"since %@" = "自 %@";
+"Open the incident page" = "打开事件页面";
+"Close" = "关闭";

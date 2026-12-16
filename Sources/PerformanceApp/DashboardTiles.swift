@@ -900,6 +900,8 @@ private struct SpeedGauge: View {
 struct ServicesTile: View {
     @ObservedObject var monitor: ServiceStatusMonitor
     let height: CGFloat
+    /// True in the overlay: every provider lists each open incident in full.
+    var expanded = false
     @Environment(\.dashScale) private var s
     @Environment(\.openURL) private var openURL
 
@@ -958,7 +960,8 @@ struct ServicesTile: View {
                     Text(detail(reading))
                         .font(.system(size: 11 * s, weight: .medium, design: .rounded))
                         .foregroundStyle(DS.Ink.secondary)
-                        .lineLimit(2)
+                        .lineLimit(expanded ? nil : 2)
+                    if expanded, case .status(let st) = reading { incidentList(st) }
                 }
                 Spacer(minLength: 0)
             }
@@ -970,6 +973,44 @@ struct ServicesTile: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(String(localized: "Opens the status page"))
+    }
+
+    @ViewBuilder
+    private func incidentList(_ st: ProviderStatus) -> some View {
+        if st.incidentDetails.isEmpty && st.health != .operational {
+            ForEach(Array(st.incidents.enumerated()), id: \.offset) { _, name in
+                Text("• " + name).font(.system(size: 11 * s, weight: .medium, design: .rounded))
+                    .foregroundStyle(DS.Ink.primary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        ForEach(Array(st.incidentDetails.enumerated()), id: \.offset) { _, incident in
+            VStack(alignment: .leading, spacing: 1 * s) {
+                HStack(alignment: .firstTextBaseline, spacing: 6 * s) {
+                    Text("• " + incident.title)
+                        .font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                        .foregroundStyle(DS.Ink.primary)
+                    if let started = incident.started {
+                        Text(String(format: String(localized: "since %@"),
+                                    started.formatted(.relative(presentation: .named))))
+                            .font(.system(size: 11 * s, weight: .medium, design: .rounded))
+                            .foregroundStyle(DS.Ink.tertiary)
+                    }
+                    if let link = incident.link {
+                        Button { openURL(link) } label: {
+                            Image(systemName: "arrow.up.right.square").font(.system(size: 11 * s))
+                        }
+                        .buttonStyle(.plain).foregroundStyle(DS.Ink.secondary)
+                        .accessibilityLabel(String(localized: "Open the incident page"))
+                    }
+                }
+                if let detail = incident.detail {
+                    Text(detail).font(.system(size: 11 * s, weight: .regular, design: .rounded))
+                        .foregroundStyle(DS.Ink.secondary).fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+            }
+            .padding(.leading, 8 * s).padding(.top, 2 * s)
+        }
     }
 
     private func color(_ r: ServiceStatusMonitor.Reading) -> Color {
@@ -1726,6 +1767,8 @@ private struct DistroLogo: View {
 struct HomeServerTile: View {
     @ObservedObject var monitor: HomeServerMonitor
     let height: CGFloat
+    /// True in the overlay: also lists everything else the server reported.
+    var expanded = false
     @Environment(\.dashScale) private var s
     @State private var showingSettings = false
 
@@ -1776,6 +1819,7 @@ struct HomeServerTile: View {
           VStack(alignment: .leading, spacing: 6 * s) {
             if let failure = snapshot.failure { failureLine(failure) }
             if let reading { overview(reading) }
+            if expanded, let reading { expandedDetails(reading) }
             if !snapshot.services.isEmpty {
                 sectionHeader(String(localized: "Services"), trailing: nil)
                 ForEach(snapshot.services) { serviceRow($0) }
@@ -1790,6 +1834,52 @@ struct HomeServerTile: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func expandedDetails(_ r: HomeServerReading) -> some View {
+        let d = r.details
+        func bytes(_ n: Int) -> String { ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .binary) }
+        var rows: [(String, String)] = []
+        if let os = d.osName { rows.append((String(localized: "System"), os)) }
+        if let k = d.kernel { rows.append((String(localized: "Kernel"), k)) }
+        if let cpu = d.cpuModel, !cpu.isEmpty { rows.append((String(localized: "Processor"), cpu)) }
+        rows.append((String(localized: "Cores"), "\(r.cores)"))
+        if let l5 = d.load5, let l15 = d.load15 {
+            rows.append((String(localized: "Load 1 / 5 / 15 min"), String(format: "%.2f / %.2f / %.2f", r.load1, l5, l15)))
+        }
+        rows.append((String(localized: "Memory"), String(format: String(localized: "%@ used of %@"),
+                     bytes(r.memoryTotalBytes - r.memoryAvailableBytes), bytes(r.memoryTotalBytes))))
+        if d.swapTotalBytes > 0 {
+            rows.append((String(localized: "Swap"), String(format: String(localized: "%@ used of %@"),
+                         bytes(d.swapUsedBytes), bytes(d.swapTotalBytes))))
+        }
+        if !d.addresses.isEmpty { rows.append((String(localized: "Addresses"), d.addresses.joined(separator: ", "))) }
+        for disk in r.disks {
+            rows.append((String(format: String(localized: "Disk %@"), disk.mount),
+                         String(format: String(localized: "%@ used of %@"), bytes(disk.usedBytes), bytes(disk.totalBytes))))
+        }
+        return VStack(alignment: .leading, spacing: 4 * s) {
+            sectionHeader(String(localized: "Details"), trailing: nil)
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
+                    Text(row.0).font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                        .foregroundStyle(DS.Ink.secondary).lineLimit(1)
+                    Spacer(minLength: 4 * s)
+                    Text(row.1).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                        .foregroundStyle(DS.Ink.primary).monospacedDigit()
+                        .multilineTextAlignment(.trailing).textSelection(.enabled)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if !d.sensors.isEmpty {
+                sectionHeader(String(localized: "Temperatures"), trailing: nil)
+                ForEach(d.sensors) { sensor in
+                    rowLine(name: sensor.name, text: String(format: "%.0f °C", sensor.celsius),
+                            color: Self.color(HomeServerRules.severity(temperatureC: sensor.celsius)),
+                            label: sensor.name + ", " + String(format: "%.0f °C", sensor.celsius))
+                }
+            }
+        }
     }
 
     private func overview(_ r: HomeServerReading) -> some View {
@@ -1810,9 +1900,11 @@ struct HomeServerTile: View {
             metric(String(localized: "Memory"), fraction: r.memoryUsedFraction,
                    text: String(format: "%.0f%%", r.memoryUsedFraction * 100),
                    severity: HomeServerRules.severity(memoryUsedFraction: r.memoryUsedFraction))
-            metric(String(localized: "Disk"), fraction: r.diskUsedFraction,
-                   text: String(format: "%.0f%%", r.diskUsedFraction * 100),
-                   severity: HomeServerRules.severity(diskUsedFraction: r.diskUsedFraction))
+            ForEach(r.disks) { disk in
+                metric(r.disks.count > 1 ? disk.mount : String(localized: "Disk"), fraction: disk.usedFraction,
+                       text: String(format: "%.0f%%", disk.usedFraction * 100),
+                       severity: HomeServerRules.severity(diskUsedFraction: disk.usedFraction))
+            }
             if let t = r.temperatureC {
                 metric(String(localized: "Temperature"), fraction: t / 100,
                        text: String(format: "%.0f °C", t),
@@ -1878,7 +1970,7 @@ struct HomeServerTile: View {
     private func containerRow(_ c: HomeServerContainer) -> some View {
         let problem = c.state != .running || c.health == .unhealthy
         let color = problem ? DS.Severity.elevated : DS.Ink.secondary
-        return rowLine(name: c.name, text: c.status, color: color,
+        return rowLine(name: expanded ? c.name + " · " + c.image : c.name, text: c.status, color: color,
                        label: String(localized: "Containers") + ", " + c.name + ", " + c.status)
     }
 
