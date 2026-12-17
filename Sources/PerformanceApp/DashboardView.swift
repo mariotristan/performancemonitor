@@ -17,11 +17,9 @@ struct DashboardView: View {
     @ObservedObject var engine: MetricsEngine
 
     @State private var isContentVisible = true
-    /// The metric whose full detail is showing over the dashboard, if any.
-    @State private var detailPanel: MetricsEngine.Panel?
-    /// A dashboard-only tile shown enlarged over the dashboard, if any. These
-    /// have no detail view of their own, so the overlay gives the tile room.
-    @State private var expandedTile: DashboardTile?
+    /// What is open over the dashboard, if anything: a metric's full detail, or a
+    /// dashboard-only tile shown enlarged (these have no detail view of their own).
+    @State private var overlay = OverlayState<OverlayItem>()
     @State private var window: NSWindow?
     /// In full screen every tile is fitted on screen at once; in a window it scrolls.
     @State private var isFullScreen = false
@@ -65,17 +63,15 @@ struct DashboardView: View {
             if isContentVisible { content } else { Color.clear }
         }
         .overlay {
-            if isContentVisible, let panel = detailPanel { detailOverlay(panel) }
-            else if isContentVisible, let tile = expandedTile { tileOverlay(tile) }
-        }
-        .onChange(of: detailPanel) { old, new in
-            // The detail view's own samplers (per-process rates, ports, …) run
-            // only while it is on screen, as they do for a detail window.
-            if let old { engine.setPanelVisible(false, for: old) }
-            if let new { engine.setPanelVisible(true, for: new) }
+            if isContentVisible, let item = overlay.current {
+                switch item {
+                case .panel(let panel): detailOverlay(panel)
+                case .tile(let tile): tileOverlay(tile)
+                }
+            }
         }
         .onChange(of: isContentVisible) { _, visible in
-            if !visible { detailPanel = nil; expandedTile = nil }
+            if !visible { apply(overlay.close()) }
         }
         .frame(minWidth: 760, minHeight: 520)
         .background(DS.Surface.background)
@@ -151,7 +147,7 @@ struct DashboardView: View {
             ScrollView(fit == nil ? [.vertical] : []) {
                 VStack(alignment: .leading, spacing: gap) {
                     header(scale: scale)
-                    VerdictBanner(engine: engine, alerts: engine.alerts, openPanel: openDetail)
+                    VerdictBanner(engine: engine, alerts: engine.alerts, openPanel: { open(.panel($0)) })
                         .environment(\.dashScale, scale)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns),
                               spacing: gap) {
@@ -162,9 +158,9 @@ struct DashboardView: View {
                                 // top to bottom as a single button rather than as
                                 // thirty loose labels.
                                 .accessibilityElement(children: .combine)
-                                .onTapGesture { openDetail(panel) }
+                                .onTapGesture { open(.panel(panel)) }
                                 .accessibilityAddTraits(.isButton)
-                                .accessibilityAction(.default) { openDetail(panel) }
+                                .accessibilityAction(.default) { open(.panel(panel)) }
                         }
                         // A hidden tile is not in the view tree at all, so its
                         // monitor never starts polling.
@@ -173,7 +169,7 @@ struct DashboardView: View {
                                 .contentShape(Rectangle())
                                 // Buttons and fields inside a tile take their own
                                 // clicks first; only the rest of the tile expands it.
-                                .onTapGesture { withAnimation(.easeOut(duration: 0.15)) { expandedTile = tile } }
+                                .onTapGesture { open(.tile(tile)) }
                         }
                     }
                 }
@@ -246,12 +242,20 @@ struct DashboardView: View {
         }
     }
 
-    private func openDetail(_ panel: MetricsEngine.Panel) {
-        withAnimation(.easeOut(duration: 0.15)) { detailPanel = panel }
+    private func open(_ item: OverlayItem) {
+        withAnimation(.easeOut(duration: 0.15)) { apply(overlay.open(item)) }
     }
 
     private func closeDetail() {
-        withAnimation(.easeOut(duration: 0.15)) { detailPanel = nil; expandedTile = nil }
+        withAnimation(.easeOut(duration: 0.15)) { apply(overlay.close()) }
+    }
+
+    /// A detail view's own samplers (per-process rates, ports, ...) run only
+    /// while it is on screen, as they do for a detail window. Dashboard-only
+    /// tiles have none to switch.
+    private func apply(_ change: OverlayState<OverlayItem>.Change) {
+        if case .panel(let panel)? = change.stop { engine.setPanelVisible(false, for: panel) }
+        if case .panel(let panel)? = change.start { engine.setPanelVisible(true, for: panel) }
     }
 
     /// A dashboard-only tile at overlay size, so none of its rows are cut off.
@@ -326,6 +330,12 @@ struct DashboardView: View {
         }
         .transition(.opacity)
     }
+}
+
+/// What the overlay can show.
+enum OverlayItem: Hashable {
+    case panel(MetricsEngine.Panel)
+    case tile(DashboardTile)
 }
 
 // MARK: - Scale
