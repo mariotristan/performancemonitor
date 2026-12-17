@@ -698,3 +698,17 @@
 "Disks appear here after the first successful check." = "Laufwerke erscheinen hier nach der ersten erfolgreichen Prüfung.";
 "Not mounted right now" = "Gerade nicht eingehängt";
 "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Ein ausgeblendetes Laufwerk wird in der Kachel nicht angezeigt. Aktuell nicht eingehängte Laufwerke bleiben gespeichert.";
+"%@: disk almost full" = "%@: Datenträger fast voll";
+"%@: disk filling up" = "%@: Datenträger füllt sich";
+"%@ is %d%% full" = "%@ ist zu %d%% voll";
+"%@: container trouble" = "%@: Container-Problem";
+"%@ is not answering" = "%@ antwortet nicht";
+"%@ is back" = "%@ ist wieder da";
+"It answers again" = "Er antwortet wieder";
+"Home server disk almost full" = "Datenträger des Heimservers fast voll";
+"Also warn at 85%" = "Auch bei 85 % warnen";
+"Home server container problems" = "Container-Probleme auf dem Heimserver";
+"Home server stops answering" = "Heimserver antwortet nicht mehr";
+"Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "Meldet, wenn ein Datenträger eines deiner Heimserver zu 95 % voll ist, und erst wieder, nachdem er unter 92 % gefallen ist. Datenträger, die du in den Kacheleinstellungen ausgeblendet hast, werden ignoriert. Verbindet sich im Hintergrund alle 30 Sekunden per SSH mit den von dir eingerichteten Servern, auch bei geschlossenem Dashboard.";
+"Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Meldet, wenn ein Container bei zwei Prüfungen in Folge neu startet, nicht gesund ist oder beendet wurde. Container, die beim Start der Prüfung schon beendet waren, werden ignoriert. Verbindet sich im Hintergrund alle 30 Sekunden per SSH, auch bei geschlossenem Dashboard.";
+"Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Meldet nach drei fehlgeschlagenen Prüfungen in Folge und noch einmal, wenn der Server wieder antwortet. Verbindet sich im Hintergrund alle 30 Sekunden per SSH, auch bei geschlossenem Dashboard.";
