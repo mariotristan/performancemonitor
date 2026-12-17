@@ -592,7 +592,7 @@
 "stays loaded" = "読み込み状態を維持";
 "Tested" = "測定日時";
 "Testing…" = "テスト中…";
-"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs." = "残高は Anthropic アカウント側にあるため、使用状況ページを見て入力してください。バーの下のトークン数は、この Mac のログから読み取っています。";
+"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs: they cover this Mac only, count input, output and cache-write tokens (not cache reads), and the month starts at 00:00 UTC, so they will not match Anthropic's own figures." = "残高は Anthropic アカウント側にあるため、使用状況ページを見て入力してください。バーの下のトークン数は、この Mac のログから読み取っています。 この Mac の分だけが対象で、入力・出力・キャッシュ書き込みのトークンを数え（キャッシュ読み取りは含みません）、月は UTC 0:00 に始まるため、Anthropic 自身の数値とは一致しません。";
 "The test could not run. Check your connection and try again." = "テストを実行できませんでした。接続を確認してもう一度お試しください。";
 "The test finished without a result." = "テストは結果なしで終了しました。";
 "These appear after your panels, on the dashboard only. A hidden tile does not run or ask the network for anything." = "パネルの後ろに、ダッシュボードにのみ表示されます。非表示のタイルは動作せず、ネットワークにも問い合わせません。";

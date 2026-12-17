@@ -591,7 +591,7 @@
 "stays loaded" = "保持加载";
 "Tested" = "测试时间";
 "Testing…" = "正在测试…";
-"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs." = "余额保存在你的 Anthropic 账户中，请从用量页面手动输入。进度条下方的令牌数来自这台 Mac 的日志。";
+"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs: they cover this Mac only, count input, output and cache-write tokens (not cache reads), and the month starts at 00:00 UTC, so they will not match Anthropic's own figures." = "余额保存在你的 Anthropic 账户中，请从用量页面手动输入。进度条下方的令牌数来自这台 Mac 的日志。 它们只涵盖这台 Mac，统计输入、输出和缓存写入 token（不含缓存读取），且每月从 UTC 00:00 开始，因此与 Anthropic 自己的数字不会一致。";
 "The test could not run. Check your connection and try again." = "无法运行测试。请检查网络连接后重试。";
 "The test finished without a result." = "测试结束，但没有结果。";
 "These appear after your panels, on the dashboard only. A hidden tile does not run or ask the network for anything." = "它们显示在你的面板之后，仅出现在仪表板中。隐藏的磁贴不会运行，也不会访问网络。";

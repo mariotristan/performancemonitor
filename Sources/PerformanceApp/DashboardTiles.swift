@@ -1192,7 +1192,7 @@ private struct AIUsageSettings: View {
             }
             Divider()
             Text(String(localized: "Claude spending limit")).font(.headline)
-            Text(String(localized: "The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs."))
+            Text(String(localized: "The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs: they cover this Mac only, count input, output and cache-write tokens (not cache reads), and the month starts at 00:00 UTC, so they will not match Anthropic's own figures."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                 GridRow {

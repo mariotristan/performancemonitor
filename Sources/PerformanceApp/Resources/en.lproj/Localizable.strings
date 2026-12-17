@@ -592,7 +592,7 @@
 "stays loaded" = "stays loaded";
 "Tested" = "Tested";
 "Testing…" = "Testing…";
-"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs." = "The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs.";
+"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs: they cover this Mac only, count input, output and cache-write tokens (not cache reads), and the month starts at 00:00 UTC, so they will not match Anthropic's own figures." = "The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs: they cover this Mac only, count input, output and cache-write tokens (not cache reads), and the month starts at 00:00 UTC, so they will not match Anthropic's own figures.";
 "The test could not run. Check your connection and try again." = "The test could not run. Check your connection and try again.";
 "The test finished without a result." = "The test finished without a result.";
 "These appear after your panels, on the dashboard only. A hidden tile does not run or ask the network for anything." = "These appear after your panels, on the dashboard only. A hidden tile does not run or ask the network for anything.";
