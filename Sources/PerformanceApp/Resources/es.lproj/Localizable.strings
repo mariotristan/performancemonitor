@@ -690,3 +690,7 @@
 "since %@" = "desde %@";
 "Open the incident page" = "Abrir la página de la incidencia";
 "Close" = "Cerrar";
+"Disks" = "Discos";
+"Disks appear here after the first successful check." = "Los discos aparecen aquí tras la primera comprobación correcta.";
+"Not mounted right now" = "No montado ahora";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Un disco oculto no aparece en la tarjeta. Los discos que no están montados ahora se recuerdan.";

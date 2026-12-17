@@ -1854,8 +1854,8 @@ struct HomeServerTile: View {
                          bytes(d.swapUsedBytes), bytes(d.swapTotalBytes))))
         }
         if !d.addresses.isEmpty { rows.append((String(localized: "Addresses"), d.addresses.joined(separator: ", "))) }
-        for disk in r.disks {
-            rows.append((String(format: String(localized: "Disk %@"), disk.mount),
+        for disk in monitor.diskPreferences.rows(for: r.disks) {
+            rows.append((String(format: String(localized: "Disk %@"), disk.label),
                          String(format: String(localized: "%@ used of %@"), bytes(disk.usedBytes), bytes(disk.totalBytes))))
         }
         return VStack(alignment: .leading, spacing: 4 * s) {
@@ -1900,8 +1900,9 @@ struct HomeServerTile: View {
             metric(String(localized: "Memory"), fraction: r.memoryUsedFraction,
                    text: String(format: "%.0f%%", r.memoryUsedFraction * 100),
                    severity: HomeServerRules.severity(memoryUsedFraction: r.memoryUsedFraction))
-            ForEach(r.disks) { disk in
-                metric(r.disks.count > 1 ? disk.mount : String(localized: "Disk"), fraction: disk.usedFraction,
+            let diskRows = monitor.diskPreferences.rows(for: r.disks)
+            ForEach(diskRows) { disk in
+                metric(r.disks.count > 1 ? disk.label : (monitor.diskPreferences.customName(for: disk.mount) ?? String(localized: "Disk")), fraction: disk.usedFraction,
                        text: String(format: "%.0f%%", disk.usedFraction * 100),
                        severity: HomeServerRules.severity(diskUsedFraction: disk.usedFraction))
             }
@@ -2031,6 +2032,47 @@ struct HomeServerTile: View {
 private struct HomeServerSettings: View {
     @ObservedObject var monitor: HomeServerMonitor
 
+    private var seenDisks: [HomeServerDisk] {
+        if case .loaded(let snap) = monitor.state, let r = snap.reading { return r.disks }
+        return []
+    }
+
+    @ViewBuilder
+    private var disksSection: some View {
+        Divider()
+        Text(String(localized: "Disks")).font(.subheadline.weight(.semibold))
+        let mounts = monitor.diskPreferences.knownMounts(present: seenDisks)
+        if mounts.isEmpty {
+            Text(String(localized: "Disks appear here after the first successful check."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(mounts, id: \.mount) { item in
+                        HStack(spacing: 8) {
+                            Toggle(String(localized: "Show"), isOn: Binding(
+                                get: { !monitor.diskPreferences.isHidden(item.mount) },
+                                set: { monitor.diskPreferences.setHidden(!$0, for: item.mount) }))
+                                .toggleStyle(.checkbox).labelsHidden()
+                                .accessibilityLabel("\(String(localized: "Show")): \(item.mount)")
+                            Text(item.mount).font(.system(size: 11, design: .monospaced)).lineLimit(1)
+                                .truncationMode(.middle).frame(width: 130, alignment: .leading)
+                            TextField(String(localized: "Name"), text: Binding(
+                                get: { monitor.diskPreferences.names[item.mount] ?? "" },
+                                set: { monitor.diskPreferences.setName($0, for: item.mount) }))
+                                .textFieldStyle(.roundedBorder)
+                        }
+                        .opacity(item.isPresent ? 1 : 0.5)
+                        .help(item.isPresent ? item.mount : String(localized: "Not mounted right now"))
+                    }
+                }
+            }
+            .frame(maxHeight: 130)
+            Text(String(localized: "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered."))
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(monitor.displayName(default: monitor.defaultTitle)).font(.headline)
@@ -2072,6 +2114,7 @@ private struct HomeServerSettings: View {
                     }
                 }
             }
+            disksSection
         }
         .padding(16)
         .frame(width: 380)

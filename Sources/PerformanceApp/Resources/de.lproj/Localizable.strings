@@ -690,3 +690,7 @@
 "since %@" = "seit %@";
 "Open the incident page" = "Störungsseite öffnen";
 "Close" = "Schließen";
+"Disks" = "Laufwerke";
+"Disks appear here after the first successful check." = "Laufwerke erscheinen hier nach der ersten erfolgreichen Prüfung.";
+"Not mounted right now" = "Gerade nicht eingehängt";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Ein ausgeblendetes Laufwerk wird in der Kachel nicht angezeigt. Aktuell nicht eingehängte Laufwerke bleiben gespeichert.";

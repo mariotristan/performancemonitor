@@ -690,3 +690,7 @@
 "since %@" = "%@ から";
 "Open the incident page" = "インシデントのページを開く";
 "Close" = "閉じる";
+"Disks" = "ディスク";
+"Disks appear here after the first successful check." = "最初の確認が成功すると、ここにディスクが表示されます。";
+"Not mounted right now" = "現在マウントされていません";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "非表示にしたディスクはタイルに表示されません。現在マウントされていないディスクは記憶されます。";

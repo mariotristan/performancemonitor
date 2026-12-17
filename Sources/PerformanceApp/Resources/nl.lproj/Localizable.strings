@@ -690,3 +690,7 @@
 "since %@" = "sinds %@";
 "Open the incident page" = "Open de incidentpagina";
 "Close" = "Sluiten";
+"Disks" = "Schijven";
+"Disks appear here after the first successful check." = "Schijven verschijnen hier na de eerste geslaagde controle.";
+"Not mounted right now" = "Nu niet aangekoppeld";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Een verborgen schijf wordt niet in de tegel getoond. Schijven die nu niet zijn aangekoppeld, blijven onthouden.";
