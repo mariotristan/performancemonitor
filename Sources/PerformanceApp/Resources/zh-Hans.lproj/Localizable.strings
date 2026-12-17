@@ -711,3 +711,5 @@
 "Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "当你某台家庭服务器的磁盘使用达到 95% 时通知，并且只有在降到 92% 以下后才会再次通知。你在磁贴设置中隐藏的磁盘会被忽略。即使仪表板已关闭，也会每 30 秒在后台通过 SSH 连接你设置的服务器。";
 "Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "当某个容器连续两次检查都在重启、不健康或已退出时通知。开始检查时就已退出的容器会被忽略。即使仪表板已关闭，也会每 30 秒在后台通过 SSH 连接。";
 "Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "连续三次检查失败后通知，并在服务器恢复响应时再次通知。即使仪表板已关闭，也会每 30 秒在后台通过 SSH 连接。";
+"last %d min" = "最近 %d 分钟";
+"CPU load per core" = "每核 CPU 负载";
