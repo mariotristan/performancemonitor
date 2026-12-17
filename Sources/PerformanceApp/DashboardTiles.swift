@@ -1179,7 +1179,7 @@ private struct AIUsageSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(String(localized: "GitHub Copilot")).font(.headline)
-            Text(String(localized: "Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com."))
+            Text(String(localized: "Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com. A classic personal access token (ghp_…) works; a fine-grained token is not confirmed to."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 SecureField(monitor.hasToken ? String(localized: "Token saved") : String(localized: "ghp_… or gho_…"), text: $token)
