@@ -62,7 +62,9 @@ public enum StatusFeedParser {
                               feedDescription: description)
     }
 
-    /// Google Cloud: `incidents.json`, every incident ever; the open ones have no `end`.
+    /// Google Cloud: `incidents.json`, every incident ever; the open ones have no
+    /// `end`. An open `SERVICE_INFORMATION` notice counts too (amber, not ignored):
+    /// that is a deliberate choice, since an advisory is worth seeing.
     public static func gcp(_ data: Data) -> ProviderStatus? {
         guard let list = json(data) as? [[String: Any]] else { return nil }
         // Closed incidents carry `end` as a timestamp string. Anything else
@@ -82,7 +84,8 @@ public enum StatusFeedParser {
     }
 
     /// AWS Health: `public/currentevents`. UTF-16, an array, empty when clear.
-    /// Status "0" is resolved, "2" a performance issue, "3" a disruption.
+    /// Status "0" is resolved, "2" a performance issue, "3" a disruption. Resolved
+    /// events are ignored on purpose, whether or not the feed keeps them.
     public static func aws(_ data: Data) -> ProviderStatus? {
         guard let text = decodeUTF16OrUTF8(data) else { return nil }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

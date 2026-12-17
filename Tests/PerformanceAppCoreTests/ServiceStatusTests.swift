@@ -59,6 +59,12 @@ struct ServiceStatusTests {
         #expect(i.detail == "Affects: BigQuery, Apigee, A3, A4, A5, A6 +1\nElevated errors")
     }
 
+    @Test func gcpAnOpenInformationalNoticeIsNotIgnored() throws {
+        let s = try #require(StatusFeedParser.gcp(d(#"[{"service_name":"BigQuery","status_impact":"SERVICE_INFORMATION"}]"#)))
+        #expect(s.health == .degraded)
+        #expect(s.incidents == ["BigQuery"])
+    }
+
     @Test func gcpAnOpenOutageMakesItAnOutage() throws {
         let s = try #require(StatusFeedParser.gcp(d(#"[{"service_name":"GKE","status_impact":"SERVICE_OUTAGE"}]"#)))
         #expect(s.health == .outage)
@@ -77,6 +83,13 @@ struct ServiceStatusTests {
       {"service_name":"EC2","region_name":"Ohio","status":"2"},
       {"service_name":"S3","region_name":"Oregon","status":"0"} ]
     """
+
+    @Test func awsResolvedStatusZeroIsIgnoredEvenWhenItIsTheOnlyEvent() throws {
+        let s = try #require(StatusFeedParser.aws(d(#"[{"service_name":"S3","region_name":"Oregon","status":"0","date":"1700000000"}]"#)))
+        #expect(s.health == .operational)
+        #expect(s.incidents.isEmpty)
+        #expect(s.incidentDetails.isEmpty)
+    }
 
     @Test func awsReadsStatusCodesAndSkipsResolved() throws {
         let s = try #require(StatusFeedParser.aws(d(aws)))

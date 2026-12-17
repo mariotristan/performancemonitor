@@ -573,7 +573,7 @@
 "Ollama stopped responding" = "Ollama が応答しなくなりました";
 "Ollama stops running" = "Ollama が停止したとき";
 "Opens the status page" = "ステータスページを開きます";
-"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com." = "Copilot のシートを持つアカウントの GitHub トークンを貼り付けてください。キーチェーンに保存され、api.github.com にのみ送信されます。";
+"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com. A classic personal access token (ghp_…) works; a fine-grained token is not confirmed to." = "Copilot のシートを持つアカウントの GitHub トークンを貼り付けてください。キーチェーンに保存され、api.github.com にのみ送信されます。 クラシックの個人用アクセストークン（ghp_…）は使えます。きめ細かいトークンは動作未確認です。";
 "Port" = "ポート";
 "Remove" = "削除";
 "Resets" = "リセット";

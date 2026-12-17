@@ -572,7 +572,7 @@
 "Ollama stopped responding" = "Ollama 已停止响应";
 "Ollama stops running" = "Ollama 停止运行";
 "Opens the status page" = "打开状态页";
-"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com." = "请粘贴持有你 Copilot 席位的账户的 GitHub 令牌。它保存在你的钥匙串中，仅发送到 api.github.com。";
+"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com. A classic personal access token (ghp_…) works; a fine-grained token is not confirmed to." = "请粘贴持有你 Copilot 席位的账户的 GitHub 令牌。它保存在你的钥匙串中，仅发送到 api.github.com。 经典个人访问令牌（ghp_…）可用；细粒度令牌尚未确认可用。";
 "Port" = "端口";
 "Remove" = "移除";
 "Resets" = "重置";

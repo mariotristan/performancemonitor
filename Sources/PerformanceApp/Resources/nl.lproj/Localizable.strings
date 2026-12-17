@@ -573,7 +573,7 @@
 "Ollama stopped responding" = "Ollama reageert niet meer";
 "Ollama stops running" = "Ollama stopt";
 "Opens the status page" = "Opent de statuspagina";
-"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com." = "Plak een GitHub-token van het account dat je Copilot-plek heeft. Het wordt in je sleutelhanger bewaard en alleen naar api.github.com gestuurd.";
+"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com. A classic personal access token (ghp_…) works; a fine-grained token is not confirmed to." = "Plak een GitHub-token van het account dat je Copilot-plek heeft. Het wordt in je sleutelhanger bewaard en alleen naar api.github.com gestuurd. Een klassiek persoonlijk toegangstoken (ghp_…) werkt; of een fijnmazig token werkt is niet bevestigd.";
 "Port" = "Poort";
 "Remove" = "Verwijderen";
 "Resets" = "Reset";

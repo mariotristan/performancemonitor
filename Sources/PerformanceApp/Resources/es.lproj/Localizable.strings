@@ -573,7 +573,7 @@
 "Ollama stopped responding" = "Ollama dejó de responder";
 "Ollama stops running" = "Ollama deja de ejecutarse";
 "Opens the status page" = "Abre la página de estado";
-"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com." = "Pega un token de GitHub de la cuenta que tiene tu puesto de Copilot. Se guarda en tu llavero y solo se envía a api.github.com.";
+"Paste a GitHub token for the account that holds your Copilot seat. It is kept in your Keychain and only sent to api.github.com. A classic personal access token (ghp_…) works; a fine-grained token is not confirmed to." = "Pega un token de GitHub de la cuenta que tiene tu puesto de Copilot. Se guarda en tu llavero y solo se envía a api.github.com. Un token de acceso personal clásico (ghp_…) funciona; un token de grano fino no está confirmado.";
 "Port" = "Puerto";
 "Remove" = "Quitar";
 "Resets" = "Se restablece";
