@@ -693,3 +693,7 @@
 "Next tile" = "下一个磁贴";
 "Previous tile (←)" = "上一个磁贴（←）";
 "Next tile (→)" = "下一个磁贴（→）";
+"Disks" = "磁盘";
+"Disks appear here after the first successful check." = "首次检查成功后，磁盘会显示在这里。";
+"Not mounted right now" = "当前未挂载";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "隐藏的磁盘不会显示在磁贴中。当前未挂载的磁盘会被记住。";

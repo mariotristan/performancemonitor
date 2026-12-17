@@ -694,3 +694,7 @@
 "Next tile" = "Tuile suivante";
 "Previous tile (←)" = "Tuile précédente (←)";
 "Next tile (→)" = "Tuile suivante (→)";
+"Disks" = "Disques";
+"Disks appear here after the first successful check." = "Les disques apparaissent ici après la première vérification réussie.";
+"Not mounted right now" = "Non monté actuellement";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Un disque masqué n'apparaît pas dans la tuile. Les disques non montés actuellement sont mémorisés.";

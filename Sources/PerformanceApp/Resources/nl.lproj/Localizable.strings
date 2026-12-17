@@ -694,3 +694,7 @@
 "Next tile" = "Volgende tegel";
 "Previous tile (←)" = "Vorige tegel (←)";
 "Next tile (→)" = "Volgende tegel (→)";
+"Disks" = "Schijven";
+"Disks appear here after the first successful check." = "Schijven verschijnen hier na de eerste geslaagde controle.";
+"Not mounted right now" = "Nu niet aangekoppeld";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Een verborgen schijf wordt niet in de tegel getoond. Schijven die nu niet zijn aangekoppeld, blijven onthouden.";

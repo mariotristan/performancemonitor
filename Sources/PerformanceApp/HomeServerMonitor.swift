@@ -33,16 +33,18 @@ final class HomeServerMonitor: ObservableObject {
     @Published var servicesText: String { didSet { defaults.set(servicesText, forKey: keys.services) } }
 
     @Published var name: String { didSet { defaults.set(name, forKey: keys.name) } }
+    /// Disks the user hid or renamed, by mount path (kept for mounts that are absent now).
+    @Published var diskPreferences: DiskPreferences { didSet { Self.store(diskPreferences, in: defaults, key: keys.disks) } }
 
     let slot: Int
     private let keys: Keys
 
     private struct Keys {
-        let host: String, user: String, keyPath: String, services: String, name: String
+        let host: String, user: String, keyPath: String, services: String, name: String, disks: String
         init(slot: Int) {
             let p = HomeServerSlot.keyPrefix(slot: slot)
             host = p + ".host"; user = p + ".user"
-            keyPath = p + ".keyPath"; services = p + ".services"; name = p + ".name"
+            keyPath = p + ".keyPath"; services = p + ".services"; name = p + ".name"; disks = p + ".disks"
         }
     }
     static let defaultKeyPath = "~/.ssh/id_ed25519"
@@ -73,6 +75,11 @@ final class HomeServerMonitor: ObservableObject {
         keyPath = d.string(forKey: keys.keyPath) ?? Self.defaultKeyPath
         servicesText = d.string(forKey: keys.services) ?? ""
         name = d.string(forKey: keys.name) ?? ""
+        diskPreferences = d.data(forKey: keys.disks).flatMap { try? JSONDecoder().decode(DiskPreferences.self, from: $0) } ?? DiskPreferences()
+    }
+
+    private static func store(_ prefs: DiskPreferences, in defaults: UserDefaults, key: String) {
+        if let data = try? JSONEncoder().encode(prefs) { defaults.set(data, forKey: key) }
     }
 
     /// The slot's default localized title ("Home server", "Home server 2", ...).

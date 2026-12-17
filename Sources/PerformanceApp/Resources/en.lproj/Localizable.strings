@@ -694,3 +694,7 @@
 "Next tile" = "Next tile";
 "Previous tile (←)" = "Previous tile (←)";
 "Next tile (→)" = "Next tile (→)";
+"Disks" = "Disks";
+"Disks appear here after the first successful check." = "Disks appear here after the first successful check.";
+"Not mounted right now" = "Not mounted right now";
+"A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered.";
