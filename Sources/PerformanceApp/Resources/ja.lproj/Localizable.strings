@@ -690,3 +690,7 @@
 "since %@" = "%@ から";
 "Open the incident page" = "インシデントのページを開く";
 "Close" = "閉じる";
+"Previous tile" = "前のタイル";
+"Next tile" = "次のタイル";
+"Previous tile (←)" = "前のタイル（←）";
+"Next tile (→)" = "次のタイル（→）";

@@ -32,4 +32,18 @@ public struct OverlayState<Item: Hashable>: Equatable {
         current = nil
         return Change(stop: old, start: nil)
     }
+
+    /// Moves to the item after the current one in `items`, wrapping at the end.
+    /// Does nothing while closed or with no items; if the open item is no longer
+    /// in the list (a tile was hidden meanwhile) it goes to the first.
+    public mutating func openNext(in items: [Item]) -> Change { move(in: items, by: 1) }
+
+    /// Moves to the item before the current one, wrapping at the start.
+    public mutating func openPrevious(in items: [Item]) -> Change { move(in: items, by: -1) }
+
+    private mutating func move(in items: [Item], by step: Int) -> Change {
+        guard let current, let first = items.first else { return Change(stop: nil, start: nil) }
+        guard let index = items.firstIndex(of: current) else { return open(first) }
+        return open(items[(index + step + items.count) % items.count])
+    }
 }

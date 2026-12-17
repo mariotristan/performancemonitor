@@ -690,3 +690,7 @@
 "since %@" = "sinds %@";
 "Open the incident page" = "Open de incidentpagina";
 "Close" = "Sluiten";
+"Previous tile" = "Vorige tegel";
+"Next tile" = "Volgende tegel";
+"Previous tile (←)" = "Vorige tegel (←)";
+"Next tile (→)" = "Volgende tegel (→)";
