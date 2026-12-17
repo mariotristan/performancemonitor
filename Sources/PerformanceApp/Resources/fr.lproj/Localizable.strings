@@ -698,3 +698,17 @@
 "Disks appear here after the first successful check." = "Les disques apparaissent ici après la première vérification réussie.";
 "Not mounted right now" = "Non monté actuellement";
 "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Un disque masqué n'apparaît pas dans la tuile. Les disques non montés actuellement sont mémorisés.";
+"%@: disk almost full" = "%@ : disque presque plein";
+"%@: disk filling up" = "%@ : le disque se remplit";
+"%@ is %d%% full" = "%@ est plein à %d%%";
+"%@: container trouble" = "%@ : problème de conteneur";
+"%@ is not answering" = "%@ ne répond pas";
+"%@ is back" = "%@ est de retour";
+"It answers again" = "Il répond de nouveau";
+"Home server disk almost full" = "Disque du serveur domestique presque plein";
+"Also warn at 85%" = "Avertir aussi à 85 %";
+"Home server container problems" = "Problèmes de conteneurs sur le serveur domestique";
+"Home server stops answering" = "Le serveur domestique ne répond plus";
+"Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "Notifie lorsqu'un disque d'un de tes serveurs domestiques est plein à 95 %, puis seulement après être repassé sous 92 %. Les disques masqués dans les réglages de la tuile sont ignorés. Se connecte en arrière-plan, en SSH, aux serveurs que tu as configurés, toutes les 30 secondes, même tableau de bord fermé.";
+"Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Notifie lorsqu'un conteneur redémarre en boucle, est en mauvaise santé ou s'est arrêté, pendant deux vérifications de suite. Les conteneurs déjà arrêtés au début de la surveillance sont ignorés. Se connecte en arrière-plan, en SSH, toutes les 30 secondes, même tableau de bord fermé.";
+"Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Notifie après trois vérifications échouées de suite, puis de nouveau quand le serveur répond. Se connecte en arrière-plan, en SSH, toutes les 30 secondes, même tableau de bord fermé.";

@@ -664,7 +664,7 @@ final class MetricsEngine: ObservableObject {
             .map { $0[.copilot]?.enabled ?? false }
             .removeDuplicates()
             .sink { [weak self] on in self?.aiUsage.setBackgroundPolling(on, for: .menuBar) }
-        serviceAlerts = ServiceAlertCoordinator(alerts: alerts, services: serviceStatus, ai: aiUsage, ollama: ollama)
+        serviceAlerts = ServiceAlertCoordinator(alerts: alerts, services: serviceStatus, ai: aiUsage, ollama: ollama, homeServers: homeServers)
 
         // Publish Bluetooth results as the sampler produces them.
         bluetoothSampler.onDevices = { [weak self] in self?.bluetoothDevices = $0 }

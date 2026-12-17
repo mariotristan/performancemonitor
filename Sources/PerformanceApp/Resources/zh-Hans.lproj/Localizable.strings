@@ -697,3 +697,17 @@
 "Disks appear here after the first successful check." = "首次检查成功后，磁盘会显示在这里。";
 "Not mounted right now" = "当前未挂载";
 "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "隐藏的磁盘不会显示在磁贴中。当前未挂载的磁盘会被记住。";
+"%@: disk almost full" = "%@：磁盘几乎已满";
+"%@: disk filling up" = "%@：磁盘空间正在减少";
+"%@ is %d%% full" = "%@ 已使用 %d%%";
+"%@: container trouble" = "%@：容器出现问题";
+"%@ is not answering" = "%@ 没有响应";
+"%@ is back" = "%@ 已恢复";
+"It answers again" = "它又有响应了";
+"Home server disk almost full" = "家庭服务器磁盘几乎已满";
+"Also warn at 85%" = "同时在 85% 时提醒";
+"Home server container problems" = "家庭服务器容器问题";
+"Home server stops answering" = "家庭服务器停止响应";
+"Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "当你某台家庭服务器的磁盘使用达到 95% 时通知，并且只有在降到 92% 以下后才会再次通知。你在磁贴设置中隐藏的磁盘会被忽略。即使仪表板已关闭，也会每 30 秒在后台通过 SSH 连接你设置的服务器。";
+"Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "当某个容器连续两次检查都在重启、不健康或已退出时通知。开始检查时就已退出的容器会被忽略。即使仪表板已关闭，也会每 30 秒在后台通过 SSH 连接。";
+"Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "连续三次检查失败后通知，并在服务器恢复响应时再次通知。即使仪表板已关闭，也会每 30 秒在后台通过 SSH 连接。";

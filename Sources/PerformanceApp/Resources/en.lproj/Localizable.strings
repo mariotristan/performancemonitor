@@ -698,3 +698,17 @@
 "Disks appear here after the first successful check." = "Disks appear here after the first successful check.";
 "Not mounted right now" = "Not mounted right now";
 "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered.";
+"%@: disk almost full" = "%@: disk almost full";
+"%@: disk filling up" = "%@: disk filling up";
+"%@ is %d%% full" = "%@ is %d%% full";
+"%@: container trouble" = "%@: container trouble";
+"%@ is not answering" = "%@ is not answering";
+"%@ is back" = "%@ is back";
+"It answers again" = "It answers again";
+"Home server disk almost full" = "Home server disk almost full";
+"Also warn at 85%" = "Also warn at 85%";
+"Home server container problems" = "Home server container problems";
+"Home server stops answering" = "Home server stops answering";
+"Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed.";
+"Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed.";
+"Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed.";

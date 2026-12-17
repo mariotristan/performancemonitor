@@ -698,3 +698,17 @@
 "Disks appear here after the first successful check." = "Schijven verschijnen hier na de eerste geslaagde controle.";
 "Not mounted right now" = "Nu niet aangekoppeld";
 "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Een verborgen schijf wordt niet in de tegel getoond. Schijven die nu niet zijn aangekoppeld, blijven onthouden.";
+"%@: disk almost full" = "%@: schijf bijna vol";
+"%@: disk filling up" = "%@: schijf loopt vol";
+"%@ is %d%% full" = "%@ is voor %d%% vol";
+"%@: container trouble" = "%@: containerprobleem";
+"%@ is not answering" = "%@ reageert niet";
+"%@ is back" = "%@ is terug";
+"It answers again" = "Hij reageert weer";
+"Home server disk almost full" = "Schijf van thuisserver bijna vol";
+"Also warn at 85%" = "Ook waarschuwen bij 85%";
+"Home server container problems" = "Containerproblemen op thuisserver";
+"Home server stops answering" = "Thuisserver reageert niet meer";
+"Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "Meldt wanneer een schijf op een van je thuisservers 95% vol is, en pas opnieuw nadat die onder 92% is gekomen. Schijven die je in de tegelinstellingen hebt verborgen worden genegeerd. Maakt op de achtergrond elke 30 seconden via SSH verbinding met de servers die je hebt ingesteld, ook als het dashboard gesloten is.";
+"Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Meldt wanneer een container twee controles achter elkaar opnieuw start, niet gezond is of is gestopt. Containers die al gestopt waren toen het controleren begon, worden genegeerd. Maakt op de achtergrond elke 30 seconden via SSH verbinding, ook als het dashboard gesloten is.";
+"Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Meldt na drie mislukte controles achter elkaar, en nogmaals wanneer de server weer reageert. Maakt op de achtergrond elke 30 seconden via SSH verbinding, ook als het dashboard gesloten is.";

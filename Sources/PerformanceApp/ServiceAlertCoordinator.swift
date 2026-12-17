@@ -18,6 +18,7 @@ final class ServiceAlertCoordinator {
     private let services: ServiceStatusMonitor
     private let ai: AIUsageMonitor
     private let ollama: OllamaMonitor
+    private let homeServers: [HomeServerMonitor]
     private var cancellables = Set<AnyCancellable>()
 
     private var outageOn = false
@@ -28,7 +29,13 @@ final class ServiceAlertCoordinator {
     private var copilotDecider = CopilotCreditAlertDecider()
     private var ollamaDecider = OllamaAlertDecider()
 
-    init(alerts: AlertService, services: ServiceStatusMonitor, ai: AIUsageMonitor, ollama: OllamaMonitor) {
+    private var homeServerEnabled = HomeServerAlertDecider.Enabled(disk: false, diskWarning: false,
+                                                                    containers: false, unreachable: false)
+    private var homeServerDeciders: [Int: HomeServerAlertDecider] = [:]
+
+    init(alerts: AlertService, services: ServiceStatusMonitor, ai: AIUsageMonitor, ollama: OllamaMonitor,
+         homeServers: [HomeServerMonitor]) {
+        self.homeServers = homeServers
         self.alerts = alerts
         self.services = services
         self.ai = ai
@@ -52,6 +59,30 @@ final class ServiceAlertCoordinator {
             ollamaOn = on
             ollamaDecider.reset()
             on ? ollama.startBackgroundPolling() : ollama.stopBackgroundPolling()
+        }
+
+        // Home servers: any of the three kinds starts background checks of every
+        // configured server; with all three off nothing is contacted while the
+        // dashboard is closed. A change of switches starts every decider afresh.
+        for (publisher, keyPath) in [
+            (alerts.$homeServerDiskAlerts, \HomeServerAlertDecider.Enabled.disk),
+            (alerts.$homeServerDiskWarningAlerts, \HomeServerAlertDecider.Enabled.diskWarning),
+            (alerts.$homeServerContainerAlerts, \HomeServerAlertDecider.Enabled.containers),
+            (alerts.$homeServerUnreachableAlerts, \HomeServerAlertDecider.Enabled.unreachable),
+        ] {
+            follow(publisher) { [weak self] on in
+                guard let self else { return }
+                homeServerEnabled[keyPath: keyPath] = on
+                homeServerDeciders = [:]
+                let any = homeServerEnabled.disk || homeServerEnabled.containers || homeServerEnabled.unreachable
+                for monitor in homeServers { any ? monitor.startBackgroundPolling() : monitor.stopBackgroundPolling() }
+            }
+        }
+        for monitor in homeServers {
+            monitor.$lastPoll.dropFirst().sink { [weak self, weak monitor] _ in
+                guard let self, let monitor else { return }
+                observe(homeServer: monitor)
+            }.store(in: &cancellables)
         }
 
         // Readings: one observation per poll, whoever made the poll.
@@ -116,6 +147,48 @@ final class ServiceAlertCoordinator {
         }
         alerts.post(title: String(format: String(localized: "Copilot credits at %d%%"), percent),
                     body: body, kind: "copilot")
+    }
+
+    // MARK: Home servers
+
+    private func observe(homeServer monitor: HomeServerMonitor) {
+        let observation: HomeServerObservation
+        switch monitor.state {
+        case .notConfigured, .checking: return
+        case .failed: observation = .unreachable
+        case .loaded(let snapshot):
+            if let reading = snapshot.reading {
+                observation = .reading(reading, disks: monitor.diskPreferences.rows(for: reading.disks))
+            } else {
+                observation = .unreachable
+            }
+        }
+        var decider = homeServerDeciders[monitor.slot] ?? HomeServerAlertDecider()
+        let events = decider.observe(observation, enabled: homeServerEnabled)
+        homeServerDeciders[monitor.slot] = decider
+
+        let server = monitor.displayName(default: monitor.defaultTitle)
+        for event in events {
+            switch event {
+            case .diskCritical(let label, let fraction), .diskElevated(let label, let fraction):
+                let critical: Bool
+                if case .diskCritical = event { critical = true } else { critical = false }
+                alerts.post(title: String(format: critical ? String(localized: "%@: disk almost full")
+                                                           : String(localized: "%@: disk filling up"), server),
+                            body: String(format: String(localized: "%@ is %d%% full"), label, Int((fraction * 100).rounded(.down))),
+                            kind: "homeserver-\(monitor.slot)-disk")
+            case .containersTrouble(let names):
+                alerts.post(title: String(format: String(localized: "%@: container trouble"), server),
+                            body: names.joined(separator: ", "), kind: "homeserver-\(monitor.slot)-containers")
+            case .hostUnreachable:
+                alerts.post(title: String(format: String(localized: "%@ is not answering"), server),
+                            body: String(format: String(localized: "No answer from %@"), monitor.host),
+                            kind: "homeserver-\(monitor.slot)-reachable")
+            case .hostRecovered:
+                alerts.post(title: String(format: String(localized: "%@ is back"), server),
+                            body: String(localized: "It answers again"), kind: "homeserver-\(monitor.slot)-reachable")
+            }
+        }
     }
 
     // MARK: Ollama

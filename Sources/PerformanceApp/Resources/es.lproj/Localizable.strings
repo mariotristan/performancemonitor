@@ -698,3 +698,17 @@
 "Disks appear here after the first successful check." = "Los discos aparecen aquí tras la primera comprobación correcta.";
 "Not mounted right now" = "No montado ahora";
 "A disk you hide is left out of the tile. Disks that are not mounted right now are remembered." = "Un disco oculto no aparece en la tarjeta. Los discos que no están montados ahora se recuerdan.";
+"%@: disk almost full" = "%@: disco casi lleno";
+"%@: disk filling up" = "%@: el disco se está llenando";
+"%@ is %d%% full" = "%@ está lleno al %d%%";
+"%@: container trouble" = "%@: problema con un contenedor";
+"%@ is not answering" = "%@ no responde";
+"%@ is back" = "%@ ha vuelto";
+"It answers again" = "Vuelve a responder";
+"Home server disk almost full" = "Disco del servidor doméstico casi lleno";
+"Also warn at 85%" = "Avisar también al 85 %";
+"Home server container problems" = "Problemas de contenedores en el servidor doméstico";
+"Home server stops answering" = "El servidor doméstico deja de responder";
+"Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "Avisa cuando un disco de uno de tus servidores domésticos llega al 95 % de uso, y de nuevo solo después de bajar del 92 %. Se ignoran los discos que ocultaste en los ajustes del panel. Se conecta por SSH en segundo plano a los servidores que configuraste, cada 30 segundos, incluso con el panel cerrado.";
+"Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Avisa cuando un contenedor se está reiniciando, no está sano o ha terminado, durante dos comprobaciones seguidas. Se ignoran los contenedores que ya habían terminado cuando empezó la comprobación. Se conecta por SSH en segundo plano, cada 30 segundos, incluso con el panel cerrado.";
+"Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "Avisa tras tres comprobaciones fallidas seguidas, y de nuevo cuando el servidor vuelve a responder. Se conecta por SSH en segundo plano, cada 30 segundos, incluso con el panel cerrado.";

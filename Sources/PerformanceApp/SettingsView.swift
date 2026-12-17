@@ -1016,6 +1016,32 @@ private struct AlertsTab: View {
                         Text(String(localized: "Notifies when a local Ollama server that was running stops answering. Keeps checking in the background, every 30 seconds, even with the dashboard closed."))
                             .font(.caption2).foregroundStyle(DS.Ink.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        SettingsDivider()
+                        SettingsRow(label: String(localized: "Home server disk almost full")) {
+                            Toggle("", isOn: $alerts.homeServerDiskAlerts).labelsHidden()
+                        }
+                        if alerts.homeServerDiskAlerts {
+                            SettingsRow(label: String(localized: "Also warn at 85%")) {
+                                Toggle("", isOn: $alerts.homeServerDiskWarningAlerts).labelsHidden()
+                            }
+                        }
+                        Text(String(localized: "Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed."))
+                            .font(.caption2).foregroundStyle(DS.Ink.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        SettingsDivider()
+                        SettingsRow(label: String(localized: "Home server container problems")) {
+                            Toggle("", isOn: $alerts.homeServerContainerAlerts).labelsHidden()
+                        }
+                        Text(String(localized: "Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed."))
+                            .font(.caption2).foregroundStyle(DS.Ink.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        SettingsDivider()
+                        SettingsRow(label: String(localized: "Home server stops answering")) {
+                            Toggle("", isOn: $alerts.homeServerUnreachableAlerts).labelsHidden()
+                        }
+                        Text(String(localized: "Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed."))
+                            .font(.caption2).foregroundStyle(DS.Ink.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }

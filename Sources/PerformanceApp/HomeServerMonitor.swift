@@ -27,6 +27,9 @@ final class HomeServerMonitor: ObservableObject {
     }
 
     @Published private(set) var state: State = .checking
+    /// Set after every finished check, even when the result equals the last one,
+    /// so alerts count repeated failures that leave `state` unchanged.
+    @Published private(set) var lastPoll: Date?
     @Published var host: String { didSet { defaults.set(host, forKey: keys.host) } }
     @Published var user: String { didSet { defaults.set(user, forKey: keys.user) } }
     @Published var keyPath: String { didSet { defaults.set(keyPath, forKey: keys.keyPath) } }
@@ -94,7 +97,13 @@ final class HomeServerMonitor: ObservableObject {
         HomeServerRules.isValidHost(host) && HomeServerRules.isValidUser(user)
     }
 
+    private var background: Task<Void, Never>?
+    private var visiblePollers = 0
+    private var isRefreshing = false
+
     func poll() async {
+        visiblePollers += 1
+        defer { visiblePollers -= 1 }
         while !Task.isCancelled {
             await refresh()
             guard !Task.isCancelled else { return }
@@ -102,7 +111,28 @@ final class HomeServerMonitor: ObservableObject {
         }
     }
 
+    /// Keeps checking without the tile, for the home server alerts. The tile's own
+    /// `poll()` takes over while it is on screen, so the two never double up.
+    /// Nothing is contacted until the host and user are valid.
+    func startBackgroundPolling() {
+        guard background == nil else { return }
+        background = Task {
+            while !Task.isCancelled {
+                if visiblePollers == 0 { await refresh() }
+                try? await Task.sleep(for: isConfigured ? Self.interval : Self.unconfiguredInterval)
+            }
+        }
+    }
+
+    func stopBackgroundPolling() {
+        background?.cancel()
+        background = nil
+    }
+
     func refresh() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
         guard isConfigured else {
             if state != .notConfigured { state = .notConfigured }
             return
@@ -137,6 +167,7 @@ final class HomeServerMonitor: ObservableObject {
                 : .loaded(Snapshot(reading: nil, services: serviceResults, failure: failure))
         }
         if new != state { state = new }
+        lastPoll = Date()
     }
 
     private nonisolated static func check(_ services: [HomeServerService],

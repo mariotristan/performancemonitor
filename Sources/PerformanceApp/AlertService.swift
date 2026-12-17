@@ -72,6 +72,22 @@ final class AlertService: ObservableObject {
         didSet { ud.set(ollamaStoppedAlerts, forKey: "ollamaStoppedAlerts"); if ollamaStoppedAlerts { requestAuth() } }
     }
 
+    // Alerts for the Home server tiles. Each one makes the configured servers be
+    // checked over SSH in the background, so each is its own opt-in.
+    @Published var homeServerDiskAlerts: Bool = false {
+        didSet { ud.set(homeServerDiskAlerts, forKey: "homeServerDiskAlerts"); if homeServerDiskAlerts { requestAuth() } }
+    }
+    /// Also warn when a disk reaches the amber level, before the critical one.
+    @Published var homeServerDiskWarningAlerts: Bool = false {
+        didSet { ud.set(homeServerDiskWarningAlerts, forKey: "homeServerDiskWarningAlerts") }
+    }
+    @Published var homeServerContainerAlerts: Bool = false {
+        didSet { ud.set(homeServerContainerAlerts, forKey: "homeServerContainerAlerts"); if homeServerContainerAlerts { requestAuth() } }
+    }
+    @Published var homeServerUnreachableAlerts: Bool = false {
+        didSet { ud.set(homeServerUnreachableAlerts, forKey: "homeServerUnreachableAlerts"); if homeServerUnreachableAlerts { requestAuth() } }
+    }
+
     private var lastFired: [String: Date] = [:]
     private let cooldown: TimeInterval = 300
     private var dwellTracker = AlertDwellTracker()
@@ -87,6 +103,10 @@ final class AlertService: ObservableObject {
         if let v = bool("serviceOutageAlerts")       { serviceOutageAlerts    = v }
         if let v = bool("copilotCreditAlerts")       { copilotCreditAlerts    = v }
         if let v = bool("ollamaStoppedAlerts")       { ollamaStoppedAlerts    = v }
+        if let v = bool("homeServerDiskAlerts")         { homeServerDiskAlerts        = v }
+        if let v = bool("homeServerDiskWarningAlerts")  { homeServerDiskWarningAlerts = v }
+        if let v = bool("homeServerContainerAlerts")    { homeServerContainerAlerts   = v }
+        if let v = bool("homeServerUnreachableAlerts")  { homeServerUnreachableAlerts = v }
         if ud.object(forKey: "copilotAlertThresholdPercent") != nil {
             copilotAlertThresholdPercent = ud.integer(forKey: "copilotAlertThresholdPercent")
         }
