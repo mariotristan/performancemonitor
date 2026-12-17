@@ -690,3 +690,7 @@
 "since %@" = "seit %@";
 "Open the incident page" = "Störungsseite öffnen";
 "Close" = "Schließen";
+"Previous tile" = "Vorherige Kachel";
+"Next tile" = "Nächste Kachel";
+"Previous tile (←)" = "Vorherige Kachel (←)";
+"Next tile (→)" = "Nächste Kachel (→)";

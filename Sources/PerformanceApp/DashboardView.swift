@@ -17,11 +17,10 @@ struct DashboardView: View {
     @ObservedObject var engine: MetricsEngine
 
     @State private var isContentVisible = true
-    /// The metric whose full detail is showing over the dashboard, if any.
-    @State private var detailPanel: MetricsEngine.Panel?
-    /// A dashboard-only tile shown enlarged over the dashboard, if any. These
-    /// have no detail view of their own, so the overlay gives the tile room.
-    @State private var expandedTile: DashboardTile?
+    /// What is open over the dashboard, if anything: a metric's full detail, or a
+    /// dashboard-only tile shown enlarged (these have no detail view of their own).
+    @State private var overlay = OverlayState<OverlayItem>()
+    @FocusState private var overlayHasFocus: Bool
     @State private var window: NSWindow?
     /// In full screen every tile is fitted on screen at once; in a window it scrolls.
     @State private var isFullScreen = false
@@ -65,17 +64,25 @@ struct DashboardView: View {
             if isContentVisible { content } else { Color.clear }
         }
         .overlay {
-            if isContentVisible, let panel = detailPanel { detailOverlay(panel) }
-            else if isContentVisible, let tile = expandedTile { tileOverlay(tile) }
-        }
-        .onChange(of: detailPanel) { old, new in
-            // The detail view's own samplers (per-process rates, ports, …) run
-            // only while it is on screen, as they do for a detail window.
-            if let old { engine.setPanelVisible(false, for: old) }
-            if let new { engine.setPanelVisible(true, for: new) }
+            if isContentVisible, let item = overlay.current {
+                Group {
+                    switch item {
+                    case .panel(let panel): detailOverlay(panel)
+                    case .tile(let tile): tileOverlay(tile)
+                    }
+                }
+                // The arrow keys move between tiles. A text field inside an
+                // overlay keeps its own arrow keys, since it handles them first.
+                .focusable()
+                .focused($overlayHasFocus)
+                .focusEffectDisabled()
+                .onKeyPress(.leftArrow) { step(-1); return .handled }
+                .onKeyPress(.rightArrow) { step(1); return .handled }
+                .onAppear { overlayHasFocus = true }
+            }
         }
         .onChange(of: isContentVisible) { _, visible in
-            if !visible { detailPanel = nil; expandedTile = nil }
+            if !visible { apply(overlay.close()) }
         }
         .frame(minWidth: 760, minHeight: 520)
         .background(DS.Surface.background)
@@ -151,7 +158,7 @@ struct DashboardView: View {
             ScrollView(fit == nil ? [.vertical] : []) {
                 VStack(alignment: .leading, spacing: gap) {
                     header(scale: scale)
-                    VerdictBanner(engine: engine, alerts: engine.alerts, openPanel: openDetail)
+                    VerdictBanner(engine: engine, alerts: engine.alerts, openPanel: { open(.panel($0)) })
                         .environment(\.dashScale, scale)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns),
                               spacing: gap) {
@@ -162,9 +169,9 @@ struct DashboardView: View {
                                 // top to bottom as a single button rather than as
                                 // thirty loose labels.
                                 .accessibilityElement(children: .combine)
-                                .onTapGesture { openDetail(panel) }
+                                .onTapGesture { open(.panel(panel)) }
                                 .accessibilityAddTraits(.isButton)
-                                .accessibilityAction(.default) { openDetail(panel) }
+                                .accessibilityAction(.default) { open(.panel(panel)) }
                         }
                         // A hidden tile is not in the view tree at all, so its
                         // monitor never starts polling.
@@ -173,7 +180,7 @@ struct DashboardView: View {
                                 .contentShape(Rectangle())
                                 // Buttons and fields inside a tile take their own
                                 // clicks first; only the rest of the tile expands it.
-                                .onTapGesture { withAnimation(.easeOut(duration: 0.15)) { expandedTile = tile } }
+                                .onTapGesture { open(.tile(tile)) }
                         }
                     }
                 }
@@ -246,12 +253,48 @@ struct DashboardView: View {
         }
     }
 
-    private func openDetail(_ panel: MetricsEngine.Panel) {
-        withAnimation(.easeOut(duration: 0.15)) { detailPanel = panel }
+    private func open(_ item: OverlayItem) {
+        withAnimation(.easeOut(duration: 0.15)) { apply(overlay.open(item)) }
+    }
+
+    /// Every tile that can be opened, in the order the dashboard lists them.
+    private var overlayItems: [OverlayItem] {
+        panels.map(OverlayItem.panel) + visibleTiles.map(OverlayItem.tile)
+    }
+
+    private func step(_ direction: Int) {
+        withAnimation(.easeOut(duration: 0.15)) {
+            apply(direction < 0 ? overlay.openPrevious(in: overlayItems) : overlay.openNext(in: overlayItems))
+        }
+    }
+
+    @ViewBuilder
+    private func navigationButtons(size: CGFloat) -> some View {
+        if overlayItems.count > 1 {
+            HStack(spacing: 8) {
+                Button { step(-1) } label: { Image(systemName: "chevron.left.circle.fill") }
+                    .accessibilityLabel(String(localized: "Previous tile"))
+                    .help(String(localized: "Previous tile (←)"))
+                Button { step(1) } label: { Image(systemName: "chevron.right.circle.fill") }
+                    .accessibilityLabel(String(localized: "Next tile"))
+                    .help(String(localized: "Next tile (→)"))
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: size))
+            .foregroundStyle(DS.Ink.tertiary)
+        }
     }
 
     private func closeDetail() {
-        withAnimation(.easeOut(duration: 0.15)) { detailPanel = nil; expandedTile = nil }
+        withAnimation(.easeOut(duration: 0.15)) { apply(overlay.close()) }
+    }
+
+    /// A detail view's own samplers (per-process rates, ports, ...) run only
+    /// while it is on screen, as they do for a detail window. Dashboard-only
+    /// tiles have none to switch.
+    private func apply(_ change: OverlayState<OverlayItem>.Change) {
+        if case .panel(let panel)? = change.stop { engine.setPanelVisible(false, for: panel) }
+        if case .panel(let panel)? = change.start { engine.setPanelVisible(true, for: panel) }
     }
 
     /// A dashboard-only tile at overlay size, so none of its rows are cut off.
@@ -265,15 +308,18 @@ struct DashboardView: View {
                     .accessibilityLabel(String(localized: "Close"))
                     .accessibilityAddTraits(.isButton)
                 VStack(alignment: .trailing, spacing: 8) {
-                    Button(action: closeDetail) {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 22))
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(DS.Ink.primary, DS.Surface.raised)
+                    HStack(spacing: 10) {
+                        navigationButtons(size: 18)
+                        Button(action: closeDetail) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 22))
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(DS.Ink.primary, DS.Surface.raised)
+                        }
+                        .buttonStyle(.plain)
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityLabel(String(localized: "Close"))
                     }
-                    .buttonStyle(.plain)
-                    .keyboardShortcut(.cancelAction)
-                    .accessibilityLabel(String(localized: "Close"))
                     dashboardOnlyTile(tile, height: max(300, min(geo.size.height - 120, 760)), expanded: true)
                         .frame(maxWidth: 640)
                         .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
@@ -300,6 +346,7 @@ struct DashboardView: View {
                         .font(.system(size: 17, weight: .semibold, design: .rounded))
                         .foregroundStyle(DS.Ink.primary)
                     Spacer()
+                    navigationButtons(size: 14)
                     Button(action: closeDetail) {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 18))
@@ -326,6 +373,12 @@ struct DashboardView: View {
         }
         .transition(.opacity)
     }
+}
+
+/// What the overlay can show.
+enum OverlayItem: Hashable {
+    case panel(MetricsEngine.Panel)
+    case tile(DashboardTile)
 }
 
 // MARK: - Scale

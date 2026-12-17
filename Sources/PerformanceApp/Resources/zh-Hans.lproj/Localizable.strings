@@ -689,3 +689,7 @@
 "since %@" = "自 %@";
 "Open the incident page" = "打开事件页面";
 "Close" = "关闭";
+"Previous tile" = "上一个磁贴";
+"Next tile" = "下一个磁贴";
+"Previous tile (←)" = "上一个磁贴（←）";
+"Next tile (→)" = "下一个磁贴（→）";

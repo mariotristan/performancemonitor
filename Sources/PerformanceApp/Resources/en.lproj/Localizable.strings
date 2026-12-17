@@ -690,3 +690,7 @@
 "since %@" = "since %@";
 "Open the incident page" = "Open the incident page";
 "Close" = "Close";
+"Previous tile" = "Previous tile";
+"Next tile" = "Next tile";
+"Previous tile (←)" = "Previous tile (←)";
+"Next tile (→)" = "Next tile (→)";
