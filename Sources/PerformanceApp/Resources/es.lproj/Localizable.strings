@@ -592,7 +592,7 @@
 "stays loaded" = "permanece cargado";
 "Tested" = "Probado";
 "Testing…" = "Probando…";
-"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs." = "El saldo está en tu cuenta de Anthropic, así que escríbelo desde tu página de uso. Los recuentos de tokens bajo la barra se leen de los registros de este Mac.";
+"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs: they cover this Mac only, count input, output and cache-write tokens (not cache reads), and the month starts at 00:00 UTC, so they will not match Anthropic's own figures." = "El saldo está en tu cuenta de Anthropic, así que escríbelo desde tu página de uso. Los recuentos de tokens bajo la barra se leen de los registros de este Mac. Solo cubren este Mac, cuentan los tokens de entrada, salida y escritura en caché (no las lecturas de caché) y el mes empieza a las 00:00 UTC, así que no coincidirán con las cifras de Anthropic.";
 "The test could not run. Check your connection and try again." = "No se pudo ejecutar la prueba. Comprueba tu conexión e inténtalo de nuevo.";
 "The test finished without a result." = "La prueba terminó sin resultado.";
 "These appear after your panels, on the dashboard only. A hidden tile does not run or ask the network for anything." = "Aparecen después de tus paneles, solo en el panel de control. Un recuadro oculto no se ejecuta ni consulta nada a la red.";

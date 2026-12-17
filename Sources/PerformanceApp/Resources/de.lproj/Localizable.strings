@@ -592,7 +592,7 @@
 "stays loaded" = "bleibt geladen";
 "Tested" = "Getestet";
 "Testing…" = "Test läuft …";
-"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs." = "Das Guthaben liegt in deinem Anthropic-Konto, trage es also von deiner Nutzungsseite ein. Die Token-Zahlen unter dem Balken stammen aus den Protokollen dieses Macs.";
+"The balance lives in your Anthropic account, so type it in from your usage page. Token counts below the bar are read from this Mac's logs: they cover this Mac only, count input, output and cache-write tokens (not cache reads), and the month starts at 00:00 UTC, so they will not match Anthropic's own figures." = "Das Guthaben liegt in deinem Anthropic-Konto, trage es also von deiner Nutzungsseite ein. Die Token-Zahlen unter dem Balken stammen aus den Protokollen dieses Macs. Sie gelten nur für diesen Mac, zählen Eingabe-, Ausgabe- und Cache-Schreib-Tokens (keine Cache-Lesezugriffe) und der Monat beginnt um 00:00 UTC, daher stimmen sie nicht mit den Zahlen von Anthropic überein.";
 "The test could not run. Check your connection and try again." = "Der Test konnte nicht ausgeführt werden. Prüfe deine Verbindung und versuche es erneut.";
 "The test finished without a result." = "Der Test wurde ohne Ergebnis beendet.";
 "These appear after your panels, on the dashboard only. A hidden tile does not run or ask the network for anything." = "Sie erscheinen nach deinen Bereichen, nur im Dashboard. Eine ausgeblendete Kachel läuft nicht und fragt das Netzwerk nichts ab.";

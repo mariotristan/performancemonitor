@@ -52,6 +52,13 @@ struct ServiceStatusTests {
         #expect(i.link?.absoluteString == "https://status.cloud.google.com/incidents/abc")
     }
 
+    @Test func gcpMultipleProductsListsTheAffectedProducts() throws {
+        let json = #"[{"service_name":"Multiple Products","status_impact":"SERVICE_DISRUPTION","external_desc":"Elevated errors","affected_products":[{"title":"BigQuery"},{"title":"Apigee"},{"title":"A3"},{"title":"A4"},{"title":"A5"},{"title":"A6"},{"title":"A7"}]}]"#
+        let i = try #require(StatusFeedParser.gcp(d(json))?.incidentDetails.first)
+        #expect(i.title == "Multiple Products")
+        #expect(i.detail == "Affects: BigQuery, Apigee, A3, A4, A5, A6 +1\nElevated errors")
+    }
+
     @Test func gcpAnOpenOutageMakesItAnOutage() throws {
         let s = try #require(StatusFeedParser.gcp(d(#"[{"service_name":"GKE","status_impact":"SERVICE_OUTAGE"}]"#)))
         #expect(s.health == .outage)

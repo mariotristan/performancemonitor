@@ -74,8 +74,7 @@ public enum StatusFeedParser {
         let details = open.map { e in
             ProviderIncident(
                 title: (e["service_name"] as? String) ?? "Google Cloud",
-                detail: (e["external_desc"] as? String)
-                    ?? ((e["most_recent_update"] as? [String: Any])?["text"] as? String),
+                detail: gcpDetail(e),
                 started: (e["begin"] as? String).flatMap(parseDate),
                 link: (e["uri"] as? String).flatMap { URL(string: "https://status.cloud.google.com/" + $0) })
         }
@@ -123,6 +122,19 @@ public enum StatusFeedParser {
     }
 
     // MARK: helpers
+
+    /// The description, led by the affected products: `service_name` is often just
+    /// "Multiple Products", and the real names are only in `affected_products`.
+    private static func gcpDetail(_ e: [String: Any]) -> String? {
+        let text = (e["external_desc"] as? String)
+            ?? ((e["most_recent_update"] as? [String: Any])?["text"] as? String)
+        let products = ((e["affected_products"] as? [[String: Any]]) ?? []).compactMap { $0["title"] as? String }
+        guard !products.isEmpty else { return text }
+        let shown = products.prefix(6).joined(separator: ", ")
+        let more = products.count > 6 ? " +\(products.count - 6)" : ""
+        let lead = "Affects: " + shown + more
+        return text.map { lead + "\n" + $0 } ?? lead
+    }
 
     private static func parseDate(_ text: String) -> Date? {
         let f = ISO8601DateFormatter()
