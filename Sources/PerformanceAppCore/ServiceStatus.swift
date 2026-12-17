@@ -65,7 +65,9 @@ public enum StatusFeedParser {
     /// Google Cloud: `incidents.json`, every incident ever; the open ones have no `end`.
     public static func gcp(_ data: Data) -> ProviderStatus? {
         guard let list = json(data) as? [[String: Any]] else { return nil }
-        let open = list.filter { $0["end"] == nil }
+        // Closed incidents carry `end` as a timestamp string. Anything else
+        // (absent, null, empty) is still open.
+        let open = list.filter { (($0["end"] as? String) ?? "").isEmpty }
         let names = open.map { ($0["service_name"] as? String) ?? "Google Cloud" }
         let worst: ServiceHealth = open.contains { ($0["status_impact"] as? String) == "SERVICE_OUTAGE" }
             ? .outage : (open.isEmpty ? .operational : .degraded)
@@ -97,7 +99,11 @@ public enum StatusFeedParser {
             let name = (event["region_name"] as? String).map { "\(service) (\($0))" } ?? service
             names.append(name)
             details.append(ProviderIncident(
-                title: name, detail: event["summary"] as? String,
+                title: name,
+                // `summary` is generic ("Region Availability"); the latest
+                // event_log message says what is actually happening.
+                detail: ((event["event_log"] as? [[String: Any]])?.last?["message"] as? String)
+                    ?? event["summary"] as? String,
                 started: Double("\(event["date"] ?? "")").map { Date(timeIntervalSince1970: $0) }))
             worst = max(worst, code == "3" ? .outage : .degraded)
         }

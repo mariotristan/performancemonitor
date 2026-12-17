@@ -92,6 +92,28 @@ struct ClaudeUsageTests {
         #expect(t.cacheRead == 5000)
     }
 
+    /// A synthetic line in the shape Claude Code writes today (checked against
+    /// this Mac's logs, December 2026): extra usage keys, `isSidechain`, and a
+    /// streamed message repeated once per content block with the same figures.
+    private func realShape(id: String, ts: String, sidechain: Bool = false) -> String {
+        #"{"type":"assistant","isSidechain":\#(sidechain),"uuid":"u-\#(id)","timestamp":"\#(ts)","message":{"id":"\#(id)","type":"message","role":"assistant","model":"claude-x","content":[],"usage":{"input_tokens":2,"cache_creation_input_tokens":337,"cache_read_input_tokens":28123,"output_tokens":24187,"output_tokens_details":{},"server_tool_use":{"web_search_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_5m_input_tokens":0},"inference_geo":"","iterations":[],"speed":"standard","fallback_credit":null}}}"#
+    }
+
+    @Test func todaysLogShapeParsesAndStreamingRepeatsCountOnce() throws {
+        let lines = [realShape(id: "m1", ts: "2026-12-16T15:58:01.764Z"),
+                     realShape(id: "m1", ts: "2026-12-16T15:58:02.248Z"),
+                     realShape(id: "s1", ts: "2026-12-16T15:59:00.000Z", sidechain: true)]
+        let entries = try lines.map { try #require(ClaudeUsageParser.entry(fromLine: $0)) }
+        let t = ClaudeUsageAggregator.totals(entries, from: .distantPast, to: .distantFuture)
+        #expect(t.messages == 2)  // the sub-agent (sidechain) message counts, the repeat does not
+        #expect(t.output == 2 * 24187)
+        #expect(t.cacheWrite == 2 * 337)
+    }
+
+    @Test func linesOfOtherTypesThatMentionUsageAreSkipped() {
+        #expect(ClaudeUsageParser.entry(fromLine: #"{"type":"cost-state","timestamp":"2026-12-16T15:58:01.764Z","usage":{"input_tokens":5}}"#) == nil)
+    }
+
     @Test func theMonthStartsAtMidnightUTCOnTheFirst() {
         let now = ISO8601DateFormatter().date(from: "2026-12-12T18:30:00Z")!
         #expect(ClaudeUsageAggregator.monthStartUTC(containing: now) == ISO8601DateFormatter().date(from: "2026-12-01T00:00:00Z"))
