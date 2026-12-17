@@ -48,4 +48,5 @@ fi
 # is what macOS ships) treats an empty array as unbound and aborts. FLAGS is
 # empty on any machine with full Xcode, where no extra search paths are
 # needed, so that is the normal case rather than an edge one.
+source scripts/clean-stale-cache.sh
 exec swift test ${FLAGS[@]+"${FLAGS[@]}"} "$@"
