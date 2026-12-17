@@ -74,4 +74,50 @@ struct OllamaStatusTests {
         #expect(OllamaParser.baseURL(host: "a b", port: 11434) == nil)
         #expect(OllamaParser.baseURL(host: "localhost", port: 0) == nil)
     }
+
+    // MARK: Captured from a real Ollama 0.40.21 (llama3.2:1b)
+
+    /// `/api/ps` right after a prompt with the default keep-alive. The expiry has
+    /// six fractional digits and a numeric offset.
+    private let realPs = #"""
+    {"models":[{"name":"llama3.2:1b","model":"llama3.2:1b","size":2588346941,"digest":"baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878","details":{"parent_model":"","format":"gguf","family":"llama","families":["llama"],"parameter_size":"1.2B","quantization_level":"Q8_0"},"expires_at":"2026-12-16T22:15:59.265983-06:00","size_vram":2588346941,"context_length":32768,"runner":"llamacpp"}]}
+    """#
+
+    /// `/api/ps` after a request with `keep_alive: -1`: the expiry is the year
+    /// 2319, with nine fractional digits.
+    private let realPsForever = #"""
+    {"models":[{"name":"llama3.2:1b","model":"llama3.2:1b","size":2588346941,"digest":"baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878","details":{"parent_model":"","format":"gguf","family":"llama","families":["llama"],"parameter_size":"1.2B","quantization_level":"Q8_0"},"expires_at":"2319-03-28T21:58:16.255620807-06:00","size_vram":2588346941,"context_length":32768,"runner":"llamacpp"}]}
+    """#
+
+    /// `/api/tags` for the same install (`modified_at` has nine fractional digits).
+    private let realTags = #"""
+    {"models":[{"name":"llama3.2:1b","model":"llama3.2:1b","modified_at":"2026-12-16T22:10:51.792398923-06:00","size":1321098329,"digest":"baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878","details":{"parent_model":"","format":"gguf","family":"llama","families":["llama"],"parameter_size":"1.2B","quantization_level":"Q8_0","context_length":131072,"embedding_length":2048,"runner":"ggml"},"capabilities":["completion","tools"]}]}
+    """#
+
+    @Test func realLoadedModelIsRead() throws {
+        let m = try #require(OllamaParser.loadedModels(d(realPs))).first
+        #expect(m?.name == "llama3.2:1b")
+        #expect(m?.sizeBytes == 2_588_346_941)
+        #expect(m?.vramBytes == 2_588_346_941)
+        #expect(m?.parameterSize == "1.2B")
+        #expect(m?.quantization == "Q8_0")
+        #expect(m?.expiresAt != nil)
+        #expect(m?.gpuFraction == 1)
+    }
+
+    @Test func realKeepForeverExpiryParsesAndReadsAsStaysLoaded() throws {
+        let m = try #require(OllamaParser.loadedModels(d(realPsForever))).first
+        let expiry = try #require(m?.expiresAt)
+        #expect(OllamaLoadedModel.unload(expiresAt: expiry, now: Date()) == .staysLoaded)
+    }
+
+    @Test func realTagsAreCounted() throws {
+        let i = try #require(OllamaParser.installed(d(realTags)))
+        #expect(i.count == 1)
+        #expect(i.totalBytes == 1_321_098_329)
+    }
+
+    @Test func realIdleServerIsAnEmptyList() throws {
+        #expect(try #require(OllamaParser.loadedModels(d(#"{"models":[]}"#))).isEmpty)
+    }
 }
