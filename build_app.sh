@@ -18,6 +18,7 @@ BUNDLE_DIR=".build/bundle"
 VERSION="$(cat VERSION | tr -d '[:space:]')"
 
 echo "Building release binary (arm64-only)..."
+source scripts/clean-stale-cache.sh
 swift build -c release --arch arm64
 
 # This app targets Apple Silicon exclusively (no Intel fallback, no dependencies

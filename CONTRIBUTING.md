@@ -17,6 +17,10 @@ See [README.md](README.md#building-from-source): `bash build_app.sh` is all you 
 
 Run the tests with `bash scripts/test.sh` (it takes the same arguments as `swift test`, e.g. `bash scripts/test.sh --filter DiskIORates`). Use it rather than a bare `swift test`: with only the Command Line Tools installed, swift-testing isn't on the default search path and `swift test` fails with `no such module 'Testing'`. The script adds the three search paths needed and is a plain `swift test` everywhere else.
 
+### "Module ... is defined in both" errors
+
+If a build fails with `module '_DarwinFoundation2' is defined in both '.../Personal/...' and '.../personal/...'`, the repository was built before under a path that differs only in letter case. `build_app.sh` and `scripts/test.sh` now remove the stale module cache by themselves (and say so). If you run `swift build` directly, delete `.build/*/*/ModuleCache` once.
+
 ### CI builds stricter than you do
 
 One thing worth knowing before you open a pull request: CI compiles with `-warnings-as-errors`, and neither `build_app.sh` nor `scripts/test.sh` does. So a build that is clean on your machine can still fail the checks, most often on an API Apple has deprecated. To see what CI will see:
