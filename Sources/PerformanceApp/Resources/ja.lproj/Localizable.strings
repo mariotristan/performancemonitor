@@ -712,3 +712,5 @@
 "Notifies when a disk on one of your home servers reaches 95% full, and again only after it has dropped below 92%. Disks you hid in the tile's settings are ignored. Connects to the servers you set up over SSH in the background, every 30 seconds, even with the dashboard closed." = "ホームサーバーのディスクが 95% に達したときに通知し、92% を下回るまで再通知しません。タイルの設定で非表示にしたディスクは対象外です。ダッシュボードを閉じていても、30 秒ごとにバックグラウンドで、設定したサーバーに SSH で接続します。";
 "Notifies when a container is restarting, unhealthy or has exited, for two checks in a row. Containers that had already exited when checking began are ignored. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "コンテナーが 2 回連続で再起動中・異常・終了のいずれかだった場合に通知します。確認開始時にすでに終了していたコンテナーは対象外です。ダッシュボードを閉じていても、30 秒ごとにバックグラウンドで SSH 接続します。";
 "Notifies after three failed checks in a row, and again when the server answers. Connects over SSH in the background, every 30 seconds, even with the dashboard closed." = "確認に 3 回連続で失敗したときに通知し、サーバーが再び応答したときにもう一度通知します。ダッシュボードを閉じていても、30 秒ごとにバックグラウンドで SSH 接続します。";
+"last %d min" = "直近 %d 分";
+"CPU load per core" = "コアあたりの CPU 負荷";

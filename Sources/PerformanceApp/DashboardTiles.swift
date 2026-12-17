@@ -1879,6 +1879,45 @@ struct HomeServerTile: View {
                             label: sensor.name + ", " + String(format: "%.0f °C", sensor.celsius))
                 }
             }
+            historySection
+        }
+    }
+
+    /// Recent load, memory and temperature, from the readings taken since the
+    /// tile started (nothing is stored). Shown once there are two points to join.
+    @ViewBuilder
+    private var historySection: some View {
+        let h = monitor.history
+        if h.loadSeries.count >= 2 {
+            sectionHeader(String(localized: "History"),
+                          trailing: String(format: String(localized: "last %d min"),
+                                           max(1, Int((Double(h.count) * 0.5).rounded()))))
+            historyChart(String(localized: "CPU load per core"), values: h.loadSeries, color: DS.Accent.cpu,
+                         fixedMax: nil, format: { String(format: "%.2f", $0) })
+            historyChart(String(localized: "Memory"), values: h.memorySeries, color: DS.Accent.memory,
+                         fixedMax: 1, format: { String(format: "%.0f%%", $0 * 100) })
+            if h.temperatureSeries.count >= 2 {
+                historyChart(String(localized: "Temperature"), values: h.temperatureSeries,
+                             color: DS.Accent.temperature, fixedMax: nil, format: { String(format: "%.0f °C", $0) })
+            }
+        }
+    }
+
+    private func historyChart(_ title: String, values: [Double], color: Color, fixedMax: Double?,
+                              format: @escaping (Double) -> String) -> some View {
+        VStack(alignment: .leading, spacing: 2 * s) {
+            HStack {
+                Text(title).font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                    .foregroundStyle(DS.Ink.secondary)
+                Spacer()
+                Text(format(values.last ?? 0)).font(.system(size: 12 * s, weight: .semibold, design: .rounded))
+                    .foregroundStyle(DS.Ink.primary).monospacedDigit()
+            }
+            MetricChart(values: values, fixedMax: fixedMax, showAxes: false, showGridLines: true,
+                        fillFrame: true, color: color, style: .area,
+                        accessibilityDescription: title + ", " + format(values.last ?? 0),
+                        valueFormatter: format)
+                .frame(height: 44 * s)
         }
     }
 

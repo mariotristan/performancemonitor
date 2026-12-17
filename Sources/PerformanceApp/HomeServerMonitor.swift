@@ -30,9 +30,13 @@ final class HomeServerMonitor: ObservableObject {
     /// Set after every finished check, even when the result equals the last one,
     /// so alerts count repeated failures that leave `state` unchanged.
     @Published private(set) var lastPoll: Date?
-    @Published var host: String { didSet { defaults.set(host, forKey: keys.host) } }
-    @Published var user: String { didSet { defaults.set(user, forKey: keys.user) } }
-    @Published var keyPath: String { didSet { defaults.set(keyPath, forKey: keys.keyPath) } }
+    /// Recent readings for the expanded tile's charts. In memory only; cleared
+    /// when the host, user or key changes so one server's line never continues
+    /// into another's.
+    @Published private(set) var history = HomeServerHistory()
+    @Published var host: String { didSet { defaults.set(host, forKey: keys.host); history.reset() } }
+    @Published var user: String { didSet { defaults.set(user, forKey: keys.user); history.reset() } }
+    @Published var keyPath: String { didSet { defaults.set(keyPath, forKey: keys.keyPath); history.reset() } }
     @Published var servicesText: String { didSet { defaults.set(servicesText, forKey: keys.services) } }
 
     @Published var name: String { didSet { defaults.set(name, forKey: keys.name) } }
@@ -157,6 +161,7 @@ final class HomeServerMonitor: ObservableObject {
         switch result {
         case .success(let output):
             if let reading = HomeServerProbe.parse(output) {
+                history.append(reading, at: Date())
                 new = .loaded(Snapshot(reading: reading, services: serviceResults, failure: nil))
             } else {
                 new = .loaded(Snapshot(reading: nil, services: serviceResults, failure: .other))
